@@ -4,4 +4,4 @@
 Created by: Timur Valiullin M3312
 feb 2026
 
-https://m3312-valiullin-backend.onrender.com/index.html
+https://m3312-valiullin-backend.onrender.com/
