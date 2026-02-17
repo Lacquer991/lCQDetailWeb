@@ -1,5 +1,7 @@
 Проект представляет собой вебсайт для детейлинг-студии
 Через него можно просмотреть список услуг и отзывы клиентов, а также записаться на прием или консультацию
 
-Created by: Timur Valiullin
+Created by: Timur Valiullin M3312
 feb 2026
+
+https://m3312-valiullin-backend.onrender.com/index.html
