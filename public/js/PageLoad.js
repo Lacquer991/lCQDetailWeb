@@ -5,14 +5,10 @@ export function initPageLoad() {
         if (info) info.textContent = `Время загрузки страницы: ${loadTime} мс`;
 
         const navLinks = document.querySelectorAll('.nav__link');
-        const currentPath = window.location.pathname
-            .replace(/\/index\.html$/, '')
-            .replace(/\/$/, '');
+      const currentPath = window.location.pathname.replace(/\/$/, '');
 
-        navLinks.forEach(link => {
-            const linkPath = new URL(link.href).pathname
-                .replace(/\/index\.html$/, '')
-                .replace(/\/$/, '');
+      navLinks.forEach(link => {
+        const linkPath = new URL(link.href).pathname.replace(/\/$/, '');
 
             if (linkPath === currentPath) {
                 link.classList.add('nav__link--active');
