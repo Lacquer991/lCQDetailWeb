@@ -1,0 +1,18 @@
+<article class="services__card">
+  <header class="services__header">
+    <h3 class="services__title">{{title}}</h3>
+    <p class="services__subtitle">{{subtitle}}</p>
+  </header>
+  <ul class="services__features">
+    {{#each features}}
+      <li class="services__feature">{{this}}</li>
+    {{/each}}
+  </ul>
+  <div class="services__info">
+        <span class="services__price">
+          {{#if oldPrice}}<del>{{oldPrice}}</del> <ins>{{price}}</ins>{{else}}{{price}}{{/if}}
+        </span>
+    <span class="services__time">{{time}}</span>
+  </div>
+  <button class="btn btn--secondary">Выбрать</button>
+</article>

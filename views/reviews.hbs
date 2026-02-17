@@ -1,0 +1,92 @@
+{{> header_with_description}}
+
+<main class="main">
+  <section id="top-services" class="top-services">
+    <h2 class="top-services__title">Лучшие услуги по вашему выбору</h2>
+    <div id="top-services-list" class="top-services__list"></div>
+  </section>
+
+  <button id="open-form-btn" class="btn btn--primary">Оставить отзыв</button>
+
+  <div id="review-form-container">
+    <form id="review-form">
+      <label>
+        <input type="text" name="author" placeholder="Имя и фамилия" required>
+      </label>
+      <label>
+        <select name="service" required>
+          <option value="">Выберете услугу</option>
+          {{#each serviceOptions}}
+            <option value="{{this}}">{{this}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>
+        <textarea name="text" placeholder="Оставьте комментарий" required></textarea>
+      </label>
+      <label>
+        <select name="rating" required>
+          <option value="">Оцените качество работы</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn--secondary">Добавить отзыв</button>
+    </form>
+  </div>
+
+  <div id="review-edit-form-container">
+    <form id="review-edit-form">
+      <label>
+        <input type="text" name="author" placeholder="Имя и фамилия" required>
+      </label>
+      <label>
+        <select name="service" required>
+          <option value="">Измените услугу</option>
+          {{#each serviceOptions}}
+            <option value="{{this}}">{{this}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>
+        <textarea name="text" placeholder="Измените комментарий" required></textarea>
+      </label>
+      <label>
+        <select name="rating" required>
+          <option value="">Измените оценку качества работы</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn--secondary">Подтвердить изменение отзыва</button>
+      <button type="button" id="delete-review-btn" class="btn btn--danger">Удалить отзыв</button>
+    </form>
+  </div>
+
+  <div id="loader" class="loader">
+    <div class="spinner"></div>
+    <p>Загружаем отзывы...</p>
+  </div>
+
+  <section class="reviews"></section>
+
+  <template id="review-template">
+    <article class="reviews__card">
+      <p class="reviews__rating"></p>
+      <header class="reviews__header">
+        <h3 class="reviews__author"></h3>
+        <p class="reviews__service"></p>
+      </header>
+      <div class="reviews__text"><p></p></div>
+      <button class="btn reviews__edit-btn">Редактировать</button>
+    </article>
+  </template>
+
+  <button id="external-reviews-btn" class="btn btn--primary">Загрузить другие отзывы</button>
+</main>
