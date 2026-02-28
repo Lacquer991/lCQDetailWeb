@@ -74,7 +74,8 @@ export class AppController {
 
   @Get('about')
   @Render('about')
-  getAboutPage() {
+  getAboutPage(@Query('auth') auth: string) {
+    const isAuthenticated = auth === 'true';
     return {
       title: 'LCQ Detail - О компании',
       keywords:
@@ -82,6 +83,8 @@ export class AppController {
       description:
         'Узнайте о компании LCQ Detail: история, ценности, принципы работы.',
       extraStyles: ['aboutStyle.css'],
+      extraScripts: ['auth/loginButton.js'],
+      isAuthenticated,
       headerTitle: 'О нас',
       headerSubtitle:
         'Реальные результаты наших профессиональных детейлинг-услуг',
@@ -123,12 +126,15 @@ export class AppController {
 
   @Get('services')
   @Render('services')
-  getServicesPage() {
+  getServicesPage(@Query('auth') auth: string) {
+    const isAuthenticated = auth === 'true';
     return {
       title: 'LCQ Detail - Услуги',
       keywords: 'услуги детейлинг, мойка, полировка, керамика, защита кузова',
       description: 'Полный каталог услуг LCQ Detail.',
       extraStyles: ['serviceStyle.css'],
+      extraScripts: ['auth/loginButton.js'],
+      isAuthenticated,
       headerTitle: 'Что мы предлагаем',
       headerSubtitle: 'Список наших услуг под любые пожелания и бюджеты',
       services: [
@@ -203,12 +209,15 @@ export class AppController {
 
   @Get('gallery')
   @Render('gallery')
-  getGalleryPage() {
+  getGalleryPage(@Query('auth') auth: string) {
+    const isAuthenticated = auth === 'true';
     return {
       title: 'LCQ Detail - Галерея проектов',
       keywords: 'галерея LCQ Detail, фото до и после, уход за авто',
       description: 'Галерея работ LCQ Detail.',
       extraStyles: ['galleryStyle.css'],
+      extraScripts: ['auth/loginButton.js'],
+      isAuthenticated,
       headerTitle: 'Галерея наших проектов',
       headerSubtitle:
         'Реальные результаты наших профессиональных детейлинг-услуг',
@@ -268,13 +277,15 @@ export class AppController {
 
   @Get('reviews')
   @Render('reviews')
-  getReviewsPage() {
+  getReviewsPage(@Query('auth') auth: string) {
+    const isAuthenticated = auth === 'true';
     return {
       title: 'LCQ Detail - Отзывы',
       keywords: 'LCQ Detail, отзывы клиентов, мнения, впечатления',
       description: 'Отзывы клиентов о работе LCQ Detail.',
       extraStyles: ['reviewStyle.css'],
-      extraScripts: ['reviews/ReviewsModule.js'],
+      extraScripts: ['reviews/ReviewsModule.js', 'auth/loginButton.js'],
+      isAuthenticated,
       headerTitle: 'Отзывы наших клиентов',
       headerSubtitle: 'Честные отзывы о нашей работе',
       serviceOptions: [
@@ -291,12 +302,15 @@ export class AppController {
 
   @Get('account')
   @Render('account')
-  getAccountPage() {
+  getAccountPage(@Query('auth') auth: string) {
+    const isAuthenticated = auth === 'true';
     return {
       title: 'LCQ Detail - Лич. Кабинет',
       keywords: 'LCQ Detail, личный кабинет, профиль пользователя',
       description: 'Личный кабинет LCQ Detail.',
       extraStyles: ['accountStyle.css'],
+      extraScripts: ['auth/loginButton.js'],
+      isAuthenticated,
       showAccount: true,
       user: {
         email: 'user@example.com',
