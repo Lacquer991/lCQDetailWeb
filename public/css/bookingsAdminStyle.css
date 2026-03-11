@@ -1,0 +1,127 @@
+.bookings-admin {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.bookings-admin__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1rem 1rem 1rem 1rem;
+}
+
+.bookings-admin__title {
+    font-size: 22px;
+    font-weight: normal;
+}
+
+.bookings-admin__list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.bookings-admin__card {
+    background: #1E1F227F;
+    border: 2px solid #FFFFFF7F;
+    border-radius: 15px;
+    padding: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.bookings-admin__card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px #FFFFFF19;
+}
+
+.bookings-admin__card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.bookings-admin__card-service {
+    font-size: 18px;
+    margin: 0 0 8px 0;
+    font-weight: normal;
+}
+
+.bookings-admin__card-detail {
+    color: #aaa;
+    font-size: 14px;
+    margin: 0 0 4px 0;
+}
+
+.bookings-admin__card-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.bookings-admin__card-status--PENDING {
+    color: #ffc107;
+}
+
+.bookings-admin__card-status--CONFIRMED {
+    color: #28a745;
+}
+
+.bookings-admin__card-status--COMPLETED {
+    color: #6c63ff;
+}
+
+.bookings-admin__card-status--CANCELLED {
+    color: #dc3545;
+}
+
+.booking-edit-form-container {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #FFFFFF33;
+}
+
+.bookings-admin__status-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bookings-admin__delete-form {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #FFFFFF26;
+}
+
+.bookings-admin__empty {
+    text-align: center;
+    color: #aaa;
+    font-size: 16px;
+    padding: 60px 20px;
+    background: #1E1F227F;
+    border: 2px solid #FFFFFF7F;
+    border-radius: 15px;
+}
+
+@media (max-width: 768px) {
+    .bookings-admin__header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .bookings-admin__card-header {
+        flex-direction: column;
+    }
+
+    .bookings-admin__status-buttons {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 576px) {
+    .bookings-admin__card {
+        padding: 15px;
+    }
+}
