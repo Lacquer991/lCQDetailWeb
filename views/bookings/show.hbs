@@ -1,0 +1,51 @@
+{{> header_main}}
+
+<div class="bookings-admin__header">
+  <h2 class="bookings-admin__title">Управление записями</h2>
+  <a href="/" class="btn btn--secondary">← На главную</a>
+</div>
+
+<section class="bookings-admin__list">
+  {{#if bookings.length}}
+    {{#each bookings}}
+      <article class="bookings-admin__card" data-id="{{this.id}}">
+        <div class="bookings-admin__card-header">
+          <div class="bookings-admin__card-info">
+            <h3 class="bookings-admin__card-service">{{this.service}}</h3>
+            <p class="bookings-admin__card-detail">{{this.date}} в {{this.time}}</p>
+            <p class="bookings-admin__card-detail">{{this.location}}</p>
+            <p class="bookings-admin__card-detail">{{this.carType}}</p>
+            <p class="bookings-admin__card-detail">{{this.userEmail}}</p>
+            <p class="bookings-admin__card-status bookings-admin__card-status--{{this.status}}">
+              {{this.statusLabel}}
+            </p>
+          </div>
+          <button class="btn btn--secondary edit-booking-btn">Управление</button>
+        </div>
+
+        <div class="booking-edit-form-container" style="display:none;">
+          <div class="bookings-admin__status-buttons">
+            <form action="/bookings/{{this.id}}/status" method="POST" style="display:inline;">
+              <input type="hidden" name="status" value="CONFIRMED">
+              <button type="submit" class="btn btn--primary">Подтвердить</button>
+            </form>
+            <form action="/bookings/{{this.id}}/status" method="POST" style="display:inline;">
+              <input type="hidden" name="status" value="COMPLETED">
+              <button type="submit" class="btn btn--secondary">Завершить</button>
+            </form>
+            <form action="/bookings/{{this.id}}/status" method="POST" style="display:inline;">
+              <input type="hidden" name="status" value="CANCELLED">
+              <button type="submit" class="btn btn--danger">Отменить</button>
+            </form>
+          </div>
+          <form action="/bookings/{{this.id}}/delete" method="POST" class="bookings-admin__delete-form"
+                onsubmit="return confirm('Удалить запись?')">
+            <button type="submit" class="btn btn--danger">Удалить запись</button>
+          </form>
+        </div>
+      </article>
+    {{/each}}
+  {{else}}
+    <p class="bookings-admin__empty">Записей пока нет.</p>
+  {{/if}}
+</section>

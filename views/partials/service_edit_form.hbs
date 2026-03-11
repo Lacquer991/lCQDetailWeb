@@ -1,0 +1,34 @@
+<div class="service-edit-form-container" style="display:none;">
+  <form action="/services/{{this.id}}/update" method="POST" class="services-form">
+    <div class="services-form__group">
+      <label>Название</label>
+      <input type="text" name="title" value="{{this.title}}" required>
+    </div>
+    <div class="services-form__group">
+      <label>Подзаголовок</label>
+      <input type="text" name="subtitle" value="{{this.subtitle}}">
+    </div>
+    <div class="services-form__row">
+      <div class="services-form__group">
+        <label>Цена</label>
+        <input type="text" name="price" value="{{this.price}}" required>
+      </div>
+      <div class="services-form__group">
+        <label>Старая цена</label>
+        <input type="text" name="oldPrice" value="{{this.oldPrice}}">
+      </div>
+    </div>
+    <div class="services-form__group">
+      <label>Длительность</label>
+      <input type="text" name="duration" value="{{this.duration}}">
+    </div>
+    <div class="services-form__buttons">
+      <button type="submit" class="btn btn--primary">Сохранить</button>
+      <button type="button" class="btn btn--secondary cancel-edit-btn">Отмена</button>
+    </div>
+  </form>
+  <form action="/services/{{this.id}}/delete" method="POST" class="services-admin__delete-form"
+        onsubmit="return confirm('Удалить услугу «{{this.title}}»?')">
+    <button type="submit" class="btn btn--danger">Удалить услугу</button>
+  </form>
+</div>

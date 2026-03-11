@@ -1,0 +1,48 @@
+<form class="booking__form" action="/bookings" method="POST">
+
+  <label class="booking__label">Тип авто</label>
+  <select class="booking__select" name="carType" required>
+    <option value="">Выберите тип авто</option>
+    {{#each carTypes}}
+      <option value="{{this.value}}">{{this.label}}</option>
+    {{/each}}
+  </select>
+
+  <label class="booking__label">Тип услуги</label>
+  <select class="booking__select" name="serviceId" required>
+    <option value="">Выберите тип услуги</option>
+    {{#each serviceTypes}}
+      <option value="{{this.value}}">{{this.label}}</option>
+    {{/each}}
+  </select>
+
+  <div class="booking__row">
+    <label class="booking__label">
+      Дата
+      <input class="booking__input" type="date" name="date" required>
+    </label>
+
+    <label class="booking__label">
+      Время
+      <input class="booking__input" type="time" name="time">
+    </label>
+  </div>
+
+  <label class="booking__label">Адрес сервиса</label>
+  <select class="booking__select" name="locationId" required>
+    <option value="">Выберите адрес сервиса</option>
+    {{#each addresses}}
+      <option value="{{this.value}}">{{this.label}}</option>
+    {{/each}}
+  </select>
+
+  <label class="booking__label">
+    Комментарий
+    <textarea class="booking__textarea" name="comment"></textarea>
+  </label>
+
+  <button type="submit" class="btn btn--secondary">
+    Подтвердить запись
+  </button>
+
+</form>
