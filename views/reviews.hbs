@@ -6,75 +6,102 @@
     <div id="top-services-list" class="top-services__list"></div>
   </section>
 
-  <button id="open-form-btn" class="btn btn--primary">Оставить отзыв</button>
+  {{#if isAuthenticated}}
+    <button id="open-form-btn" class="btn btn--primary">Оставить отзыв</button>
+  {{else}}
+    <a href="/login" class="btn btn--primary reviews-login-link">Войдите, чтобы оставить отзыв</a>
+  {{/if}}
 
-  <div id="review-form-container">
-    <form id="review-form">
-      <label>
-        <input type="text" name="author" placeholder="Имя и фамилия" required>
-      </label>
-      <label>
-        <select name="service" required>
-          <option value="">Выберете услугу</option>
-          {{#each serviceOptions}}
-            <option value="{{this}}">{{this}}</option>
-          {{/each}}
-        </select>
-      </label>
-      <label>
-        <textarea name="text" placeholder="Оставьте комментарий" required></textarea>
-      </label>
-      <label>
-        <select name="rating" required>
-          <option value="">Оцените качество работы</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </label>
-      <button type="submit" class="btn btn--secondary">Добавить отзыв</button>
-    </form>
-  </div>
+  {{#if isAuthenticated}}
+    <div id="review-form-container">
+      <form id="review-form" action="/reviews" method="POST">
+        <label>
+          <input type="text" name="author" placeholder="Имя и фамилия" required minlength="3">
+        </label>
+        <label>
+          <select name="serviceId" required>
+            <option value="">Выберите услугу</option>
+            {{#each services}}
+              <option value="{{this.id}}">{{this.title}}</option>
+            {{/each}}
+          </select>
+        </label>
+        <label>
+          <textarea name="text" placeholder="Оставьте комментарий" required minlength="5"></textarea>
+        </label>
+        <label>
+          <select name="rating" required>
+            <option value="">Оцените качество работы</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn--secondary">Добавить отзыв</button>
+      </form>
+    </div>
 
-  <div id="review-edit-form-container">
-    <form id="review-edit-form">
-      <label>
-        <input type="text" name="author" placeholder="Имя и фамилия" required>
-      </label>
-      <label>
-        <select name="service" required>
-          <option value="">Измените услугу</option>
-          {{#each serviceOptions}}
-            <option value="{{this}}">{{this}}</option>
-          {{/each}}
-        </select>
-      </label>
-      <label>
-        <textarea name="text" placeholder="Измените комментарий" required></textarea>
-      </label>
-      <label>
-        <select name="rating" required>
-          <option value="">Измените оценку качества работы</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </label>
-      <button type="submit" class="btn btn--secondary">Подтвердить изменение отзыва</button>
-      <button type="button" id="delete-review-btn" class="btn btn--danger">Удалить отзыв</button>
-    </form>
-  </div>
+    <div id="review-edit-form-container">
+      <form id="review-edit-form">
+        <label>
+          <input type="text" name="author" placeholder="Имя и фамилия" required>
+        </label>
+        <label>
+          <select name="serviceId" required>
+            <option value="">Измените услугу</option>
+            {{#each services}}
+              <option value="{{this.id}}">{{this.title}}</option>
+            {{/each}}
+          </select>
+        </label>
+        <label>
+          <textarea name="text" placeholder="Измените комментарий" required></textarea>
+        </label>
+        <label>
+          <select name="rating" required>
+            <option value="">Измените оценку</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn--secondary">Подтвердить изменение</button>
+        <button type="button" id="delete-review-btn" class="btn btn--danger">Удалить отзыв</button>
+      </form>
+    </div>
+  {{/if}}
 
-  <div id="loader" class="loader">
+  <div id="loader" class="loader" style="display:none;">
     <div class="spinner"></div>
     <p>Загружаем отзывы...</p>
   </div>
 
-  <section class="reviews"></section>
+  <script>
+    window.__reviewsConfig = {
+    currentUserId: {{#if currentUserId}}{{currentUserId}}{{else}}null{{/if}},
+    isAuthenticated: {{#if isAuthenticated}}true{{else}}false{{/if}}
+    };
+  </script>
+
+  <section class="reviews">
+    {{#each reviews}}
+      <article class="reviews__card" data-id="{{this.id}}" data-user-id="{{this.userId}}">
+        <p class="reviews__rating">{{this.stars}}</p>
+        <header class="reviews__header">
+          <h3 class="reviews__author">{{this.author}}</h3>
+          <p class="reviews__service">{{this.service}}</p>
+        </header>
+        <div class="reviews__text"><p>{{this.text}}</p></div>
+        {{#if this.isOwner}}
+          <button class="btn reviews__edit-btn">Редактировать</button>
+        {{/if}}
+      </article>
+    {{/each}}
+  </section>
 
   <template id="review-template">
     <article class="reviews__card">

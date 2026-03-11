@@ -4,15 +4,17 @@
   <div class="login">
     <h2 class="login__title">LCQ DETAIL</h2>
     <div class="login__box">
-      <form class="login__form">
+      <form class="login__form" action="/users/login" method="POST">
         <div class="login__group login__group--email">
-          <label class="login__label" for="email">Введите почту или номер телефона</label>
-          <input class="login__input" type="email" id="email" placeholder="почта/ номер телефона" required>
+          <label class="login__label" for="email">Введите почту</label>
+          <input class="login__input" type="email" id="email" name="email"
+                 placeholder="почта" required>
         </div>
 
         <div class="login__group login__group--password">
           <label class="login__label" for="password">Введите пароль</label>
-          <input class="login__input" type="password" id="password" placeholder="пароль" required>
+          <input class="login__input" type="password" id="password" name="password"
+                 placeholder="пароль" required>
         </div>
 
         <div class="login-buttons">

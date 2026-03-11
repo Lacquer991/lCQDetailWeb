@@ -6,13 +6,53 @@
   <div class="account-block account-block--info">
     <p><strong>Email:</strong> {{user.email}}</p>
     <p><strong>Номер телефона:</strong> {{user.phone}}</p>
-    <p><strong>Пароль:</strong> ********</p>
+    <p><strong>Пароль:</strong> {{user.password}}</p>
   </div>
 
   <div class="account-block account-block--actions">
-    <button class="btn btn--secondary">Изменить пароль</button>
-    <button class="btn btn--secondary">Изменить email</button>
-    <button class="btn btn--secondary">Изменить номер телефона</button>
+    <button class="btn btn--secondary" onclick="toggleForm('email-form')">Изменить email</button>
+    <button class="btn btn--secondary" onclick="toggleForm('phone-form')">Изменить телефон</button>
+    <button class="btn btn--secondary" onclick="toggleForm('password-form')">Изменить пароль</button>
+  </div>
+
+  <div id="email-form" class="account-block account-edit-form" style="display:none;">
+    <form action="/users/update-email" method="POST">
+      <label class="account-edit-form__label">Новый email</label>
+      <input type="email" name="email" value="{{user.email}}" required
+             class="account-edit-form__input">
+      <div class="account-edit-form__buttons">
+        <button type="submit" class="btn btn--secondary">Сохранить</button>
+        <button type="button" class="btn btn--primary" onclick="toggleForm('email-form')">Отмена</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="phone-form" class="account-block account-edit-form" style="display:none;">
+    <form action="/users/update-phone" method="POST">
+      <label class="account-edit-form__label">Новый телефон</label>
+      <input type="tel" name="phone" value="{{user.phone}}" required
+             placeholder="+7 999 123 45 67"
+             class="account-edit-form__input">
+      <div class="account-edit-form__buttons">
+        <button type="submit" class="btn btn--secondary">Сохранить</button>
+        <button type="button" class="btn btn--primary" onclick="toggleForm('phone-form')">Отмена</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="password-form" class="account-block account-edit-form" style="display:none;">
+    <form action="/users/update-password" method="POST">
+      <label class="account-edit-form__label">Текущий пароль</label>
+      <input type="password" name="currentPassword" required
+             class="account-edit-form__input">
+      <label class="account-edit-form__label">Новый пароль</label>
+      <input type="password" name="newPassword" required minlength="6"
+             class="account-edit-form__input">
+      <div class="account-edit-form__buttons">
+        <button type="submit" class="btn btn--secondary">Сохранить</button>
+        <button type="button" class="btn btn--primary" onclick="toggleForm('password-form')">Отмена</button>
+      </div>
+    </form>
   </div>
 
   <div class="account-block account-block--stats">
@@ -21,29 +61,38 @@
   </div>
 
   <div class="account-block account-block--form-row">
-    <button class="btn btn--primary">Выйти из аккаунта</button>
-    <button class="btn btn--danger">Удалить аккаунт</button>
+    <form action="/users/logout" method="POST" style="display:inline;">
+      <button type="submit" class="btn btn--primary">Выйти из аккаунта</button>
+    </form>
+    <form action="/users/delete-account" method="POST" style="display:inline;"
+          onsubmit="return confirm('Вы уверены?')">
+      <button type="submit" class="btn btn--danger">Удалить аккаунт</button>
+    </form>
   </div>
 
   <h2 class="account__title">История посещений</h2>
-  <table class="visits-table">
-    <thead>
-    <tr>
-      <th>№</th>
-      <th>Дата</th>
-      <th>Услуга</th>
-      <th>Сумма</th>
-    </tr>
-    </thead>
-    <tbody>
-    {{#each visitHistory}}
+  {{#if visitHistory.length}}
+    <table class="visits-table">
+      <thead>
       <tr>
-        <td>{{this.number}}</td>
-        <td>{{this.date}}</td>
-        <td>{{this.service}}</td>
-        <td>{{this.sum}}</td>
+        <th>№</th>
+        <th>Дата</th>
+        <th>Услуга</th>
+        <th>Сумма</th>
       </tr>
-    {{/each}}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+      {{#each visitHistory}}
+        <tr>
+          <td>{{this.number}}</td>
+          <td>{{this.date}}</td>
+          <td>{{this.service}}</td>
+          <td>{{this.sum}}</td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table>
+  {{else}}
+    <p style="color: #aaa; text-align: center; padding: 20px;">Записей пока нет</p>
+  {{/if}}
 </section>

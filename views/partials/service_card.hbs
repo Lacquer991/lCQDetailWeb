@@ -8,11 +8,15 @@
       <li class="services__feature">{{this}}</li>
     {{/each}}
   </ul>
-  <div class="services__info">
-        <span class="services__price">
-          {{#if oldPrice}}<del>{{oldPrice}}</del> <ins>{{price}}</ins>{{else}}{{price}}{{/if}}
-        </span>
-    <span class="services__time">{{time}}</span>
+  <div class="services__footer">
+    <div class="services__price-block">
+      {{#if oldPrice}}
+        <del class="services__old-price">{{oldPrice}} руб.</del>
+        <span class="services__price">{{price}} руб.</span>
+      {{else}}
+        <span class="services__price">{{price}} руб.</span>
+      {{/if}}
+    </div>
+    <span class="services__time">⏱ {{duration}}</span>
   </div>
-  <button class="btn btn--secondary">Выбрать</button>
 </article>
