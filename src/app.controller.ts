@@ -1,4 +1,4 @@
-import { Controller, Get, Render, Req, Res } from '@nestjs/common';
+import { Controller, Get, Query, Render, Req, Res } from '@nestjs/common';
 import express from 'express';
 import { ReviewsService } from './reviews/reviews.service';
 import { ServicesService } from './services/services.service';
@@ -40,13 +40,26 @@ export class AppController {
 
   @Get()
   @Render('index')
-  async getIndexPage(@Req() req: express.Request) {
+  async getIndexPage(
+    @Req() req: express.Request,
+    @Query('error') error: string,
+    @Query('success') success: string,
+  ) {
     const { isAuthenticated, user } = this.getAuthData(req);
     const reviews = await this.reviewsService.findAll();
     const services = await this.servicesService.findAll();
     const locations = await this.locationsService.findAll();
-
     const cities = [...new Set(locations.map((l) => l.city))];
+
+    const errorMessages: Record<string, string> = {
+      booking: 'Ошибка при создании записи',
+      true: 'Произошла ошибка',
+    };
+
+    const successMessages: Record<string, string> = {
+      booking: 'Вы успешно записаны!',
+      consult: 'Заявка на консультацию отправлена!',
+    };
 
     return {
       title: 'LCQ Detail',
@@ -58,6 +71,8 @@ export class AppController {
       user,
       showCitySelect: true,
       cities,
+      error: error ? errorMessages[error] || 'Произошла ошибка' : null,
+      success: success ? successMessages[success] || 'Успешно' : null,
       carTypes: [
         { value: 'sedan', label: 'Седан' },
         { value: 'coupe', label: 'Купе' },

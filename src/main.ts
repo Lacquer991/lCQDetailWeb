@@ -7,6 +7,7 @@ import methodOverride from 'method-override';
 import session from 'express-session';
 import * as express from 'express';
 import hbs = require('hbs');
+import { NotFoundFilter } from './filters/not-found.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -43,6 +44,7 @@ async function bootstrap() {
   hbs.registerPartials(join(__dirname, '..', 'views', 'partials'));
   app.set('view options', { layout: 'layouts/main' });
   app.setViewEngine('hbs');
+  app.useGlobalFilters(new NotFoundFilter());
 
   await app.listen(3000);
 }
