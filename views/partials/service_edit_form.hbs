@@ -2,7 +2,7 @@
   <form action="/services/{{this.id}}/update" method="POST" class="services-form">
     <div class="services-form__group">
       <label>Название</label>
-      <input type="text" name="title" value="{{this.title}}" required>
+      <input type="text" name="title" value="{{this.title}}" required minlength="2">
     </div>
     <div class="services-form__group">
       <label>Подзаголовок</label>
@@ -11,16 +11,16 @@
     <div class="services-form__row">
       <div class="services-form__group">
         <label>Цена</label>
-        <input type="text" name="price" value="{{this.price}}" required>
+        <input type="text" name="price" value="{{this.price}}" required pattern="^\d+([.,]\d+)?$">
       </div>
       <div class="services-form__group">
         <label>Старая цена</label>
-        <input type="text" name="oldPrice" value="{{this.oldPrice}}">
+        <input type="text" name="oldPrice" value="{{this.oldPrice}}" pattern="^\d+([.,]\d+)?$">
       </div>
     </div>
     <div class="services-form__group">
       <label>Длительность</label>
-      <input type="text" name="duration" value="{{this.duration}}">
+      <input type="text" name="duration" value="{{this.duration}}"  pattern="^\d+$" title="Введите целое число, например 60">
     </div>
     <div class="services-form__buttons">
       <button type="submit" class="btn btn--primary">Сохранить</button>
