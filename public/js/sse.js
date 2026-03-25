@@ -1,4 +1,4 @@
-(function initReviewsSSE() {
+(function initGlobalSSE() {
   let container = document.getElementById('toast-container');
   if (!container) {
     container = document.createElement('div');
@@ -6,26 +6,26 @@
     document.body.appendChild(container);
   }
 
-  const es = new EventSource('/services/events');
+  const serviceEvents = new EventSource('/services/events');
 
-  es.addEventListener('service.created', (e) => {
+  serviceEvents.addEventListener('service.created', (e) => {
     const data = JSON.parse(e.data);
     showToast(`Добавлена новая услуга: ${data.title}`, 'success');
   });
 
-  es.addEventListener('service.updated', (e) => {
+  serviceEvents.addEventListener('service.updated', (e) => {
     const data = JSON.parse(e.data);
-    showToast(`Одна из услуг обновлёна: ${data.title}`, 'info');
+    showToast(`Услуга обновлена: ${data.title}`, 'info');
   });
 
-  es.addEventListener('service.deleted', (e) => {
+  serviceEvents.addEventListener('service.deleted', (e) => {
     const data = JSON.parse(e.data);
-    showToast(`Одна услуга больше не актуальна`, 'danger');
+    showToast(`Услуга удалена (id=${data.id})`, 'danger');
   });
 
-  es.onerror = () => {
-
-  };
+  window.addEventListener('beforeunload', () => {
+    serviceEvents.close();
+  });
 
   function showToast(text, variant) {
     const el = document.createElement('div');
