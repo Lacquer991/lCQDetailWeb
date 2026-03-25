@@ -8,23 +8,44 @@
   <a href="/" class="btn btn--secondary">На главную</a>
 </div>
 
-
-
 <div id="location-add-form-container" class="location-form-container" style="display:none;">
   <h3>Новая локация</h3>
   <form action="/locations" method="POST" class="locations-form">
     <div class="locations-form__group">
       <label>Город *</label>
-      <input type="text" name="city" placeholder="Москва" required>
+      <input
+        type="text"
+        name="city"
+        placeholder="Москва"
+        required
+        minlength="2"
+      >
     </div>
+
     <div class="locations-form__group">
       <label>Адрес *</label>
-      <input type="text" name="address" placeholder="ул. Ленина, 1" required>
+      <input
+        type="text"
+        name="address"
+        placeholder="ул. Ленина, 1"
+        required
+        minlength="5"
+      >
     </div>
+
     <div class="locations-form__group">
       <label>Телефон</label>
-      <input type="tel" name="phone" placeholder="+7 999 123 45 67">
+      <input
+        type="tel"
+        name="phone"
+        placeholder="+7 999 123 45 67"
+        required
+        pattern="^\+?[0-9\s()-]{6,20}$"
+        title="Введите корректный номер телефона"
+
+      >
     </div>
+
     <div class="locations-form__buttons">
       <button type="submit" class="btn btn--primary">Добавить</button>
       <button type="button" class="btn btn--secondary" id="cancel-add-btn">Отмена</button>
@@ -50,24 +71,51 @@
         <div class="location-edit-form-container" style="display:none;">
           <form action="/locations/{{this.id}}/update" method="POST" class="locations-form">
             <div class="locations-form__group">
-              <label>Город</label>
-              <input type="text" name="city" value="{{this.city}}" required>
+              <label>Город *</label>
+              <input
+                type="text"
+                name="city"
+                value="{{this.city}}"
+                required
+                minlength="2"
+              >
             </div>
+
             <div class="locations-form__group">
-              <label>Адрес</label>
-              <input type="text" name="address" value="{{this.address}}" required>
+              <label>Адрес *</label>
+              <input
+                type="text"
+                name="address"
+                value="{{this.address}}"
+                required
+                minlength="5"
+              >
             </div>
+
             <div class="locations-form__group">
               <label>Телефон</label>
-              <input type="tel" name="phone" value="{{this.phone}}">
+              <input
+                type="tel"
+                name="phone"
+                value="{{this.phone}}"
+                required
+                pattern="^\+?[0-9\s()-]{6,20}$"
+                title="Введите корректный номер телефона"
+              >
             </div>
+
             <div class="locations-form__buttons">
               <button type="submit" class="btn btn--primary">Сохранить</button>
               <button type="button" class="btn btn--secondary cancel-edit-btn">Отмена</button>
             </div>
           </form>
-          <form action="/locations/{{this.id}}/delete" method="POST" class="locations-admin__delete-form"
-                onsubmit="return confirm('Удалить локацию «{{this.city}}, {{this.address}}»?')">
+
+          <form
+            action="/locations/{{this.id}}/delete"
+            method="POST"
+            class="locations-admin__delete-form"
+            onsubmit="return confirm('Удалить локацию «{{this.city}}, {{this.address}}»?')"
+          >
             <button type="submit" class="btn btn--danger">Удалить локацию</button>
           </form>
         </div>
