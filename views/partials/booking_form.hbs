@@ -29,10 +29,12 @@
   </div>
 
   <label class="booking__label">Адрес сервиса</label>
-  <select class="booking__select" name="locationId" required>
+  <select class="booking__select" id="service-address" name="locationId" required>
     <option value="">Выберите адрес сервиса</option>
     {{#each addresses}}
-      <option value="{{this.value}}">{{this.label}}</option>
+      <option value="{{this.value}}" data-city="{{this.city}}">
+        {{this.label}}
+      </option>
     {{/each}}
   </select>
 

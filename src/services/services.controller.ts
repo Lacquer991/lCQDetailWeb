@@ -39,7 +39,6 @@ export class ServicesController {
       keywords: 'услуги детейлинг, мойка, полировка, керамика',
       description: 'Полный каталог услуг LCQ Detail.',
       extraStyles: ['serviceStyle.css'],
-      extraScripts: ['services/sse.js'],
       isAuthenticated,
       user,
       headerTitle: 'Что мы предлагаем',

@@ -24,9 +24,9 @@ export class ConsultationsController {
   ) {
     try {
       await this.consultationsService.create(dto);
-      return res.redirect('/');
+      return res.redirect('/?success=consult');
     } catch (e) {
-      console.error('Ошибка создания консультации:', e);
+      console.error('Consultation create error:', e);
       return res.redirect('/?error=true');
     }
   }
@@ -64,10 +64,10 @@ export class ConsultationsController {
   ) {
     try {
       await this.consultationsService.remove(id);
-      return res.redirect('/consultations/show');
+      return res.redirect('/consultations/admin');
     } catch (e) {
       console.error('Ошибка удаления консультации:', e);
-      return res.redirect('/consultations/show?error=true');
+      return res.redirect('/consultations/admin?error=true');
     }
   }
 }

@@ -8,6 +8,7 @@ import {
   Res,
   ParseIntPipe,
   Req,
+  Query,
 } from '@nestjs/common';
 import express from 'express';
 import { BookingsService } from './bookings.service';
@@ -25,7 +26,11 @@ export class BookingsController {
 
   @Get('admin')
   @Render('bookings/show')
-  async admin(@Req() req: express.Request) {
+  async admin(
+    @Req() req: express.Request,
+    @Query('error') error: string,
+    @Query('success') success: string,
+  ) {
     const { isAuthenticated, user } = this.getAuthData(req);
     const bookings = await this.bookingsService.findAll();
 
@@ -36,12 +41,25 @@ export class BookingsController {
       CANCELLED: 'Отменена',
     };
 
+    const errorMessages: Record<string, string> = {
+      true: 'Произошла ошибка',
+      status: 'Ошибка при обновлении статуса',
+      delete: 'Ошибка при удалении записи',
+    };
+
+    const successMessages: Record<string, string> = {
+      status: 'Статус записи обновлён',
+      delete: 'Запись удалена',
+    };
+
     return {
       title: 'Управление записями',
       extraStyles: ['bookingsAdminStyle.css'],
       extraScripts: ['bookings/admin.js'],
       isAuthenticated,
       user,
+      error: error ? errorMessages[error] || 'Произошла ошибка' : null,
+      success: success ? successMessages[success] || 'Успешно' : null,
       bookings: bookings.map((b) => ({
         id: b.id,
         date: new Date(b.date).toLocaleDateString('ru-RU'),
@@ -74,10 +92,10 @@ export class BookingsController {
     try {
       dto.userId = user.id;
       await this.bookingsService.create(dto);
-      res.redirect('/');
+      res.redirect('/?success=booking');
     } catch (error) {
       console.error('Ошибка создания записи:', error);
-      res.redirect('/?error=true');
+      res.redirect('/?error=booking');
     }
   }
 
@@ -89,10 +107,10 @@ export class BookingsController {
   ) {
     try {
       await this.bookingsService.updateStatus(id, body.status);
-      res.redirect('/bookings/admin');
+      res.redirect('/bookings/admin?success=status');
     } catch (error) {
       console.error('Ошибка обновления статуса:', error);
-      res.redirect('/bookings/admin?error=true');
+      res.redirect('/bookings/admin?error=status');
     }
   }
 
@@ -103,10 +121,10 @@ export class BookingsController {
   ) {
     try {
       await this.bookingsService.remove(id);
-      res.redirect('/bookings/admin');
+      res.redirect('/bookings/admin?success=delete');
     } catch (error) {
       console.error('Ошибка удаления записи:', error);
-      res.redirect('/bookings/admin?error=true');
+      res.redirect('/bookings/admin?error=delete');
     }
   }
 
