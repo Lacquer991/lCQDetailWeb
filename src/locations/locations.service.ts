@@ -13,10 +13,44 @@ export class LocationsService {
     });
   }
 
+  async findAllPaginated(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.prisma.location.findMany({
+        skip,
+        take: limit,
+        orderBy: { city: 'asc' },
+      }),
+      this.prisma.location.count(),
+    ]);
+    return { data, total };
+  }
+
   async findOne(id: number) {
     const location = await this.prisma.location.findUnique({ where: { id } });
     if (!location) throw new NotFoundException('Локация не найдена');
     return location;
+  }
+
+  async findBookingsByLocation(
+    locationId: number,
+    page: number,
+    limit: number,
+  ) {
+    await this.findOne(locationId);
+
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.prisma.booking.findMany({
+        where: { locationId },
+        skip,
+        take: limit,
+        include: { user: true, service: true, location: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.booking.count({ where: { locationId } }),
+    ]);
+    return { data, total };
   }
 
   create(dto: CreateLocationDto) {
