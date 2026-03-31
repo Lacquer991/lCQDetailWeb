@@ -13,6 +13,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
+    const hostType = host.getType<string>();
+
+    if (hostType === 'graphql') {
+      throw exception;
+    }
+
+    if (hostType !== 'http') {
+      throw exception;
+    }
+
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
@@ -33,11 +43,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.logger.error('Unhandled exception:', exception);
     }
 
-    if (request.url.startsWith('/api/')) {
+    const requestUrl = request?.url ?? '';
+
+    if (requestUrl.startsWith('/api/')) {
       response.status(status).json({
         statusCode: status,
         timestamp: new Date().toISOString(),
-        path: request.url,
+        path: requestUrl,
         ...(typeof message === 'object' ? message : { message }),
       });
       return;
@@ -49,17 +61,21 @@ export class AllExceptionsFilter implements ExceptionFilter {
         layout: 'layouts/main',
         title: '404 — Страница не найдена',
       });
-    } else {
-      response.status(status).render('error', {
-        layout: 'layouts/main',
-        title: 'Ошибка',
-        statusCode: status,
-        extraStyles: ['error.css'],
-        message:
-          typeof message === 'object' && 'message' in message
-            ? (message as { message: string }).message
-            : 'Произошла ошибка на сервере',
-      });
+      return;
     }
+
+    response.status(status).render('error', {
+      layout: 'layouts/main',
+      title: 'Ошибка',
+      statusCode: status,
+      extraStyles: ['error.css'],
+      message:
+        typeof message === 'object' &&
+        message !== null &&
+        'message' in message &&
+        typeof (message as { message?: unknown }).message === 'string'
+          ? (message as { message: string }).message
+          : 'Произошла ошибка на сервере',
+    });
   }
 }
