@@ -153,56 +153,6 @@ export class AppController {
     };
   }
 
-  @Get('gallery')
-  @Render('gallery')
-  getGalleryPage(@Req() req: express.Request) {
-    const { isAuthenticated, user } = this.getAuthData(req);
-    return {
-      title: 'LCQ Detail - Галерея проектов',
-      keywords: 'галерея LCQ Detail',
-      description: 'Галерея работ LCQ Detail.',
-      extraStyles: ['galleryStyle.css'],
-      isAuthenticated,
-      user,
-      headerTitle: 'Галерея наших проектов',
-      headerSubtitle:
-        'Реальные результаты наших профессиональных детейлинг-услуг',
-      galleryItems: [
-        {
-          carModel: 'Марка/ модель авто',
-          mileage: 'Пробег',
-          serviceInfo: 'Услуга и потраченное время',
-          quote: 'Отличный сервис, машина сияет как новая!',
-          author: 'Иван Петров',
-          images: [
-            { src: '/img/detail1.jpg', alt: 'До', caption: 'До детейлинга' },
-            {
-              src: '/img/detail2.jpg',
-              alt: 'После',
-              caption: 'После обработки',
-            },
-          ],
-        },
-        {
-          carModel: 'Марка/ модель авто',
-          mileage: 'Пробег',
-          serviceInfo: 'Услуга и потраченное время',
-          quote: 'Отличный сервис, машина сияет как новая!',
-          author: 'Иван Петров',
-          images: [
-            { src: '/img/detail3.jpg', alt: 'До', caption: 'До детейлинга' },
-            {
-              src: '/img/detail4.jpg',
-              alt: 'После',
-              caption: 'После обработки',
-            },
-          ],
-        },
-      ],
-      footerLinks: this.getFooterLinks('/gallery'),
-    };
-  }
-
   @Get('account')
   async getAccountPage(
     @Req() req: express.Request,

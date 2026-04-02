@@ -1,4 +1,4 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
@@ -9,6 +9,9 @@ import * as express from 'express';
 import hbs = require('hbs');
 import { AllExceptionsFilter } from './filters/AllExceptionsFilter';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { TimeInterceptor } from './interceptors/time.interceptor';
+import { EtagInterceptor } from './interceptors/etag.interceptor';
+import { CacheControlInterceptor } from './interceptors/cache-control.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -48,6 +51,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
+  const reflector = app.get(Reflector);
 
   app.useStaticAssets(join(__dirname, '..', 'public'));
   app.setBaseViewsDir(join(__dirname, '..', 'views'));
@@ -55,6 +59,9 @@ async function bootstrap() {
   app.set('view options', { layout: 'layouts/main' });
   app.setViewEngine('hbs');
   app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalInterceptors(new TimeInterceptor());
+  app.useGlobalInterceptors(new CacheControlInterceptor(reflector));
+  app.useGlobalInterceptors(new EtagInterceptor());
 
   await app.listen(3000);
 }

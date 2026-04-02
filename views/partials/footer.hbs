@@ -17,5 +17,10 @@
         {{/each}}
       </ul>
     </nav>
+    {{#if serverTime}}
+      <div class="server-time">
+        Сервер: {{ serverTime }}
+      </div>
+    {{/if}}
   </div>
 </footer>

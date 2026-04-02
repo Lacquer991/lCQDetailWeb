@@ -12,6 +12,29 @@ datasource db {
   provider = "postgresql"
 }
 
+model GalleryItem {
+  id          Int      @id @default(autoincrement())
+  carModel    String
+  mileage     String?
+  serviceInfo String?
+  quote       String?
+  author      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  images      GalleryImage[]
+}
+
+model GalleryImage {
+  id            Int         @id @default(autoincrement())
+  url           String
+  alt           String?
+  caption       String?
+  galleryItemId Int
+  galleryItem   GalleryItem @relation(fields: [galleryItemId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+}
+
+
 model User {
   id        Int       @id @default(autoincrement())
   email     String    @unique

@@ -13,8 +13,14 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { ConsultationsModule } from './consultations/consultations.module';
 import { join } from 'path';
 import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin/landingPage/default';
+import { Response } from 'express';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { CacheControlInterceptor } from './interceptors/cache-control.interceptor';
+import { S3Module } from './s3/s3.module';
+import { GalleryModule } from './gallery/gallery.module';
 @Module({
   imports: [
+    S3Module,
     ConfigModule.forRoot({
       isGlobal: true,
     }),
@@ -26,6 +32,7 @@ import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin
       introspection: true,
       csrfPrevention: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
+      context: ({ res }: { res: Response }) => ({ res }),
     }),
     PrismaModule,
     UsersModule,
@@ -34,8 +41,15 @@ import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin
     BookingsModule,
     ReviewsModule,
     ConsultationsModule,
+    GalleryModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: CacheControlInterceptor,
+    },
+  ],
 })
 export class AppModule {}
