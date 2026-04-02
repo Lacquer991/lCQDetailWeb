@@ -15,6 +15,14 @@ export function initPageLoad() {
             }
         });
     });
+  window.addEventListener('load', () => {
+    const clientTime = performance.now().toFixed(0);
+    const el = document.querySelector('.server-time');
+    if (el) {
+      el.textContent += ` | Клиент: ${clientTime}ms`;
+    }
+  });
 }
+
 
 initPageLoad();

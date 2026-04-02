@@ -11,8 +11,8 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
-  Res,
   DefaultValuePipe,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -21,7 +21,6 @@ import {
   ApiParam,
   ApiQuery,
 } from '@nestjs/swagger';
-import type { Response } from 'express';
 import { ServicesService } from './services.service';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
@@ -29,9 +28,13 @@ import {
   ServiceResponseDto,
   PaginatedServicesResponseDto,
 } from './dto/service-response.dto';
+import { CacheControl } from '../decorators/cache-control.decorator';
+import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
+import { PaginationHeadersInterceptor } from '../interceptors/pagination-headers.interceptor';
 
 @ApiTags('Services')
 @Controller('api/services')
+@UseInterceptors(PaginationHeadersInterceptor)
 export class ServicesApiController {
   constructor(private readonly servicesService: ServicesService) {}
 
@@ -43,34 +46,19 @@ export class ServicesApiController {
     status: 200,
     description: 'Список услуг',
     type: PaginatedServicesResponseDto,
-    headers: {
-      Link: {
-        description: 'Ссылки на страницы (HATEOAS)',
-        schema: { type: 'string' },
-      },
-    },
   })
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(10000)
+  @CacheControl('public, max-age=10')
   async findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Res({ passthrough: true }) res: Response,
   ) {
     const { data, total } = await this.servicesService.findAllPaginated(
       page,
       limit,
     );
     const totalPages = Math.ceil(total / limit);
-
-    const links: string[] = [];
-    const baseUrl = '/api/services';
-    if (page > 1)
-      links.push(`<${baseUrl}?page=${page - 1}&limit=${limit}>; rel="prev"`);
-    if (page < totalPages)
-      links.push(`<${baseUrl}?page=${page + 1}&limit=${limit}>; rel="next"`);
-    links.push(`<${baseUrl}?page=1&limit=${limit}>; rel="first"`);
-    links.push(`<${baseUrl}?page=${totalPages}&limit=${limit}>; rel="last"`);
-
-    if (links.length > 0) res.setHeader('Link', links.join(', '));
 
     return { data, page, limit, total, totalPages };
   }
@@ -84,6 +72,9 @@ export class ServicesApiController {
     type: ServiceResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Услуга не найдена' })
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(10000)
+  @CacheControl('public, max-age=10')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.servicesService.findOne(id);
   }
@@ -99,7 +90,6 @@ export class ServicesApiController {
     @Param('id', ParseIntPipe) id: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Res({ passthrough: true }) res: Response,
   ) {
     const { data, total } = await this.servicesService.findReviewsByService(
       id,
@@ -107,16 +97,6 @@ export class ServicesApiController {
       limit,
     );
     const totalPages = Math.ceil(total / limit);
-
-    const links: string[] = [];
-    const baseUrl = `/api/services/${id}/reviews`;
-    if (page > 1)
-      links.push(`<${baseUrl}?page=${page - 1}&limit=${limit}>; rel="prev"`);
-    if (page < totalPages)
-      links.push(`<${baseUrl}?page=${page + 1}&limit=${limit}>; rel="next"`);
-
-    if (links.length > 0) res.setHeader('Link', links.join(', '));
-
     return { data, page, limit, total, totalPages };
   }
 
@@ -131,7 +111,6 @@ export class ServicesApiController {
     @Param('id', ParseIntPipe) id: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Res({ passthrough: true }) res: Response,
   ) {
     const { data, total } = await this.servicesService.findBookingsByService(
       id,
@@ -139,27 +118,13 @@ export class ServicesApiController {
       limit,
     );
     const totalPages = Math.ceil(total / limit);
-
-    const links: string[] = [];
-    const baseUrl = `/api/services/${id}/bookings`;
-    if (page > 1)
-      links.push(`<${baseUrl}?page=${page - 1}&limit=${limit}>; rel="prev"`);
-    if (page < totalPages)
-      links.push(`<${baseUrl}?page=${page + 1}&limit=${limit}>; rel="next"`);
-
-    if (links.length > 0) res.setHeader('Link', links.join(', '));
-
     return { data, page, limit, total, totalPages };
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Создать новую услугу' })
-  @ApiResponse({
-    status: 201,
-    description: 'Услуга создана',
-    type: ServiceResponseDto,
-  })
+  @ApiResponse({ status: 201, description: 'Услуга создана' })
   @ApiResponse({ status: 400, description: 'Некорректные данные' })
   async create(@Body() dto: CreateServiceDto) {
     return this.servicesService.create(dto);
@@ -168,13 +133,8 @@ export class ServicesApiController {
   @Put(':id')
   @ApiOperation({ summary: 'Полностью обновить услугу' })
   @ApiParam({ name: 'id', description: 'ID услуги', example: 1 })
-  @ApiResponse({
-    status: 200,
-    description: 'Услуга обновлена',
-    type: ServiceResponseDto,
-  })
+  @ApiResponse({ status: 200, description: 'Услуга обновлена' })
   @ApiResponse({ status: 404, description: 'Услуга не найдена' })
-  @ApiResponse({ status: 400, description: 'Некорректные данные' })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CreateServiceDto,
@@ -185,13 +145,8 @@ export class ServicesApiController {
   @Patch(':id')
   @ApiOperation({ summary: 'Частично обновить услугу' })
   @ApiParam({ name: 'id', description: 'ID услуги', example: 1 })
-  @ApiResponse({
-    status: 200,
-    description: 'Услуга обновлена',
-    type: ServiceResponseDto,
-  })
+  @ApiResponse({ status: 200, description: 'Услуга обновлена' })
   @ApiResponse({ status: 404, description: 'Услуга не найдена' })
-  @ApiResponse({ status: 400, description: 'Некорректные данные' })
   async partialUpdate(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateServiceDto,
