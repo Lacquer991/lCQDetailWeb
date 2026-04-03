@@ -11,8 +11,8 @@ import { CacheModule } from '@nestjs/cache-manager';
   exports: [ServicesService],
   imports: [
     CacheModule.register({
-      ttl: 5000,
-      max: 100,
+      ttl: 5,
+      max: 10,
     }),
   ],
 })

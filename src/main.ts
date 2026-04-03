@@ -51,7 +51,6 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
-  const reflector = app.get(Reflector);
 
   app.useStaticAssets(join(__dirname, '..', 'public'));
   app.setBaseViewsDir(join(__dirname, '..', 'views'));
@@ -60,7 +59,6 @@ async function bootstrap() {
   app.setViewEngine('hbs');
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new TimeInterceptor());
-  app.useGlobalInterceptors(new CacheControlInterceptor(reflector));
   app.useGlobalInterceptors(new EtagInterceptor());
 
   await app.listen(3000);
