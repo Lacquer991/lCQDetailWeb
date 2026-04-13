@@ -18,8 +18,17 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { CacheControlInterceptor } from './interceptors/cache-control.interceptor';
 import { S3Module } from './s3/s3.module';
 import { GalleryModule } from './gallery/gallery.module';
+import { EtagInterceptor } from './interceptors/etag.interceptor';
+import { TimeInterceptor } from './interceptors/time.interceptor';
+import { CacheModule } from '@nestjs/cache-manager';
+
 @Module({
   imports: [
+    CacheModule.register({
+      isGlobal: true,
+      ttl: 10000,
+      max: 500,
+    }),
     S3Module,
     ConfigModule.forRoot({
       isGlobal: true,
@@ -46,10 +55,9 @@ import { GalleryModule } from './gallery/gallery.module';
   controllers: [AppController],
   providers: [
     AppService,
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: CacheControlInterceptor,
-    },
+    { provide: APP_INTERCEPTOR, useClass: CacheControlInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: EtagInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: TimeInterceptor },
   ],
 })
 export class AppModule {}

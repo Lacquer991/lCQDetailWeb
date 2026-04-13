@@ -58,8 +58,6 @@ async function bootstrap() {
   app.set('view options', { layout: 'layouts/main' });
   app.setViewEngine('hbs');
   app.useGlobalFilters(new AllExceptionsFilter());
-  app.useGlobalInterceptors(new TimeInterceptor());
-  app.useGlobalInterceptors(new EtagInterceptor());
 
   await app.listen(3000);
 }
