@@ -13,6 +13,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
+    const res = host.switchToHttp().getResponse<Response>();
+    if (res.headersSent) {
+      return;
+    }
     const hostType = host.getType<string>();
 
     if (hostType === 'graphql') {

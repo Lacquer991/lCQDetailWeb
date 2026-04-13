@@ -5,51 +5,67 @@ import {
   CallHandler,
   Logger,
 } from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { tap, map } from 'rxjs/operators';
-import { Response } from 'express';
+import { Reflector } from '@nestjs/core';
+import { RENDER_METADATA } from '@nestjs/common/constants';
+import type { Request, Response } from 'express';
+import { Observable, map } from 'rxjs';
 import { GqlExecutionContext } from '@nestjs/graphql';
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
 
 @Injectable()
 export class TimeInterceptor implements NestInterceptor {
   private readonly logger = new Logger(TimeInterceptor.name);
 
+  constructor(private readonly reflector: Reflector) {}
+
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const start = Date.now();
-    const contextType = context.getType<string>();
+    const type = context.getType<string>();
 
-    if (contextType === 'graphql') {
+    if (type === 'graphql') {
+      const gqlCtx = GqlExecutionContext.create(context);
+      const gqlContext = gqlCtx.getContext<{ res?: Response }>();
+
       return next.handle().pipe(
-        tap(() => {
-          const elapsed = Date.now() - start;
-          const gqlCtx = GqlExecutionContext.create(context);
-          const info = gqlCtx.getInfo<{ fieldName: string }>();
-          this.logger.log(`GraphQL [${info.fieldName}] ${elapsed}ms`);
-
-          const gqlContext = gqlCtx.getContext<{ res?: Response }>();
-          if (gqlContext.res) {
-            gqlContext.res.setHeader('X-Elapsed-Time', `${elapsed}ms`);
+        map((data) => {
+          const elapsedMs = Date.now() - start;
+          if (gqlContext.res && !gqlContext.res.headersSent) {
+            gqlContext.res.setHeader('X-Elapsed-Time', String(elapsedMs));
           }
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          return data;
         }),
       );
     }
 
-    const httpCtx = context.switchToHttp();
-    const response = httpCtx.getResponse<Response>();
-    const request = httpCtx.getRequest<{ method: string; url: string }>();
+    if (type !== 'http') return next.handle();
+
+    const http = context.switchToHttp();
+    const req = http.getRequest<Request>();
+    const res = http.getResponse<Response>();
+
+    const renderTemplate = this.reflector.get<string>(
+      RENDER_METADATA,
+      context.getHandler(),
+    );
+    const isRenderRoute = Boolean(renderTemplate);
 
     return next.handle().pipe(
       map((data: unknown) => {
-        const elapsed = Date.now() - start;
-        this.logger.log(`${request.method} ${request.url} ${elapsed}ms`);
+        const elapsedMs = Date.now() - start;
 
-        response.setHeader('X-Elapsed-Time', `${elapsed}ms`);
+        if (!res.headersSent) {
+          res.setHeader('X-Elapsed-Time', String(elapsedMs));
+        }
 
-        if (data && typeof data === 'object' && 'title' in data) {
-          return {
-            ...(data as Record<string, unknown>),
-            serverTime: `${elapsed}ms`,
-          };
+        this.logger.log(`${req.method} ${req.originalUrl} ${elapsedMs}ms`);
+
+        if (isRenderRoute) {
+          const model = isPlainObject(data) ? data : {};
+          return { ...model, serverTime: elapsedMs };
         }
 
         return data;

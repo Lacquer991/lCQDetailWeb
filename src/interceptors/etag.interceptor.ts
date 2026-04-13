@@ -4,42 +4,40 @@ import {
   ExecutionContext,
   CallHandler,
 } from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { Response, Request } from 'express';
+import type { Request, Response } from 'express';
 import { createHash } from 'crypto';
+import { EMPTY, Observable, mergeMap, of } from 'rxjs';
 
 @Injectable()
 export class EtagInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const contextType = context.getType<string>();
+    if (context.getType<string>() !== 'http') return next.handle();
 
-    if (contextType !== 'http') {
-      return next.handle();
-    }
+    const http = context.switchToHttp();
+    const req = http.getRequest<Request>();
+    const res = http.getResponse<Response>();
 
-    const httpCtx = context.switchToHttp();
-    const request = httpCtx.getRequest<Request>();
-    const response = httpCtx.getResponse<Response>();
-
-    if (request.method !== 'GET' || !request.url.startsWith('/api/')) {
-      return next.handle();
-    }
+    if (req.method !== 'GET') return next.handle();
+    if (!req.path.startsWith('/api/')) return next.handle();
+    if (req.path.startsWith('/api/docs')) return next.handle();
 
     return next.handle().pipe(
-      map((data: unknown) => {
-        const json = JSON.stringify(data);
-        const etag = `"${createHash('md5').update(json).digest('hex')}"`;
+      mergeMap((data: unknown) => {
+        if (data === undefined) return of(data);
 
-        response.setHeader('ETag', etag);
+        const body = typeof data === 'string' ? data : JSON.stringify(data);
+        const etag = `"${createHash('sha1').update(body).digest('hex')}"`;
 
-        const ifNoneMatch = request.headers['if-none-match'];
-        if (ifNoneMatch === etag) {
-          response.status(304);
-          return undefined;
+        if (!res.headersSent) res.setHeader('ETag', etag);
+
+        const inm = req.headers['if-none-match'];
+        if (inm === etag) {
+          if (!res.headersSent) res.status(304);
+          res.end();
+          return EMPTY;
         }
 
-        return data;
+        return of(data);
       }),
     );
   }

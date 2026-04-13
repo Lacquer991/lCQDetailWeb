@@ -37,8 +37,7 @@ export class PaginationHeadersInterceptor implements NestInterceptor {
 
         const res = context.switchToHttp().getResponse<Response>();
         const req = context.switchToHttp().getRequest<Request>();
-        const baseUrl = req.path;
-
+        const baseUrl = req.originalUrl.split('?')[0];
         const links: string[] = [];
 
         links.push(`<${baseUrl}?page=1&limit=${data.limit}>; rel="first"`);
