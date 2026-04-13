@@ -48,7 +48,7 @@ export class ServicesApiController {
     type: PaginatedServicesResponseDto,
   })
   @UseInterceptors(CacheInterceptor)
-  @CacheTTL(10)
+  @CacheTTL(10000)
   @CacheControl('public, max-age=10')
   async findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
@@ -73,7 +73,7 @@ export class ServicesApiController {
   })
   @ApiResponse({ status: 404, description: 'Услуга не найдена' })
   @UseInterceptors(CacheInterceptor)
-  @CacheTTL(10)
+  @CacheTTL(10000)
   @CacheControl('public, max-age=10')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.servicesService.findOne(id);

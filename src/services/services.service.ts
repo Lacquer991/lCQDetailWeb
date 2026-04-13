@@ -33,6 +33,7 @@ export class ServicesService {
       }),
       this.prisma.service.count(),
     ]);
+    console.log('DB HIT: findAllPaginated called');
     return { data, total };
   }
 

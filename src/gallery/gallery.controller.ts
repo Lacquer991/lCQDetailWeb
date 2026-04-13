@@ -21,6 +21,17 @@ import { UpdateGalleryItemDto } from './dto/update-gallery-item.dto';
 export class GalleryController {
   constructor(private readonly galleryService: GalleryService) {}
 
+  private getFooterLinks(currentPage: string) {
+    const allLinks = [
+      { url: '/', text: 'Главная' },
+      { url: '/services', text: 'Услуги' },
+      { url: '/gallery', text: 'Галерея' },
+      { url: '/reviews', text: 'Отзывы' },
+      { url: '/about', text: 'О нас' },
+    ];
+    return allLinks.filter((link) => link.url !== currentPage);
+  }
+
   @Get()
   @Render('gallery')
   async getGalleryPage(@Req() req: express.Request) {
@@ -51,6 +62,7 @@ export class GalleryController {
           caption: img.caption || '',
         })),
       })),
+      footerLinks: this.getFooterLinks('/gallery'),
     };
   }
 

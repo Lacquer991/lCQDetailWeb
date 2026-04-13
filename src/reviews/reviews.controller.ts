@@ -22,6 +22,17 @@ export class ReviewsController {
     private readonly servicesService: ServicesService,
   ) {}
 
+  private getFooterLinks(currentPage: string) {
+    const allLinks = [
+      { url: '/', text: 'Главная' },
+      { url: '/services', text: 'Услуги' },
+      { url: '/gallery', text: 'Галерея' },
+      { url: '/reviews', text: 'Отзывы' },
+      { url: '/about', text: 'О нас' },
+    ];
+    return allLinks.filter((link) => link.url !== currentPage);
+  }
+
   @Get()
   @Render('reviews')
   async findAll(@Req() req: express.Request) {
@@ -54,6 +65,7 @@ export class ReviewsController {
         id: s.id,
         title: s.title,
       })),
+      footerLinks: this.getFooterLinks('/reviews'),
     };
   }
 
