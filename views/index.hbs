@@ -1,65 +1,43 @@
 {{> header_main}}
 
+{{> flash_message}}
+
 <section class="hero">
   <h1 class="hero__title">LCQ Detail — стандарт качества в детейлинге</h1>
-  <p class="hero__subtitle">Индивидуальный подход, сертифицированные технологии, гарантированный результат</p>
+
+  <p class="hero__subtitle">
+    Индивидуальный подход, сертифицированные технологии, гарантированный результат
+  </p>
+
   <div class="hero__buttons">
     <a href="#booking" class="btn btn--primary">Записаться сейчас</a>
-    <button class="btn btn--secondary">Записаться на консультацию</button>
+    <button id="open-consultation-btn" class="btn btn--secondary" type="button">
+      Записаться на консультацию
+    </button>
   </div>
-</section>
 
-<main class="content">
-  <section id="booking" class="booking">
-    <h2 class="booking__title">Онлайн-запись</h2>
-    <form class="booking__form">
-      <label class="booking__label" for="car-type">Тип авто</label>
-      <select class="booking__select" id="car-type">
-        <option value="">Выберите тип авто</option>
-        {{#each carTypes}}
-          <option value="{{this.value}}">{{this.label}}</option>
-        {{/each}}
-      </select>
+  <div id="consultation-form-container" class="consultation-form" style="display:none;">
+    <form class="consultation-form__inner" action="/consultations" method="POST">
+      <h3 class="consultation-form__title">Консультация</h3>
 
-      <label class="booking__label" for="service-type">Тип услуги</label>
-      <select class="booking__select" id="service-type">
-        <option value="">Выберите тип услуги</option>
-        {{#each serviceTypes}}
-          <option value="{{this.value}}">{{this.label}}</option>
-        {{/each}}
-      </select>
-
-      <div class="booking__row">
-        <label class="booking__label">Дата <input class="booking__input" type="date"></label>
-        <label class="booking__label">Время <input class="booking__input" type="time"></label>
-      </div>
-
-      <label class="booking__label" for="service-address">Адрес предпочитаемого сервиса</label>
-      <select class="booking__select" id="service-address">
-        <option value="">Выберите адрес сервиса</option>
-        {{#each addresses}}
-          <option value="{{this.value}}">{{this.label}}</option>
-        {{/each}}
-      </select>
-
-      <div class="booking__row">
-        <label class="booking__label">Почта <input class="booking__input" type="email"></label>
-        <label class="booking__label">Телефон <input class="booking__input" type="tel"></label>
-      </div>
-
-      <label class="booking__label">Комментарий к записи
-        <textarea class="booking__textarea"></textarea>
+      <label class="consultation-form__label">
+        Имя
+        <input class="consultation-form__input" type="text" name="name" required minlength="2">
       </label>
 
-      <button type="submit" class="btn btn--secondary">Подтвердить запись</button>
-    </form>
-  </section>
+      <label class="consultation-form__label">
+        Телефон
+        <input class="consultation-form__input" type="tel" name="phone" required minlength="6">
+      </label>
 
-  <aside class="reviews">
-    <h2 class="reviews__title">Отзывы</h2>
-    {{#each reviews}}
-      {{> review_card}}
-    {{/each}}
-    <a href="/reviews" class="btn btn--secondary">Открыть все отзывы</a>
-  </aside>
+      <div class="consultation-form__buttons">
+        <button class="btn btn--secondary" type="submit">Отправить</button>
+        <button id="close-consultation-btn" class="btn btn--primary" type="button">Закрыть</button>
+      </div>
+    </form>
+  </div>
+</section>
+<main class="content">
+  {{> booking_section}}
+  {{> reviews_section}}
 </main>

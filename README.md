@@ -41,6 +41,8 @@ https://m3312-valiullin-backend.onrender.com/
 - **Service → Review** - на одну услугу может быть множество отзывов
 - **Location → Booking** - в одной локации может быть множество записей
 
+![img.png](public/img/detailDB.png "ER-диаграмма")
+
 Created by: Timur Valiullin M3312
 feb 2026
 

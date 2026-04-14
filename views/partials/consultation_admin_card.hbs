@@ -1,0 +1,17 @@
+<article class="consultations-admin__card" data-id="{{this.id}}">
+  <div class="consultations-admin__card-header">
+    <div class="consultations-admin__card-info">
+      <h3 class="consultations-admin__card-name">{{this.name}}</h3>
+      <p class="consultations-admin__card-phone">{{this.phone}}</p>
+      <p class="consultations-admin__card-date">{{this.createdAtText}}</p>
+    </div>
+
+    <form
+      action="/consultations/{{this.id}}/delete"
+      method="POST"
+      onsubmit="return confirm('Удалить заявку от {{this.name}}?')"
+    >
+      <button type="submit" class="btn btn--danger">Удалить</button>
+    </form>
+  </div>
+</article>

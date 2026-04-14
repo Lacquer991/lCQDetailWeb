@@ -1,0 +1,82 @@
+.consultations-admin {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.consultations-admin__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1rem 1rem 1rem 1rem;
+}
+
+.consultations-admin__title {
+    font-size: 22px;
+    font-weight: normal;
+}
+
+.consultations-admin__list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.consultations-admin__card {
+    background: rgba(30, 31, 34, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 15px;
+    padding: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.consultations-admin__card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+}
+
+.consultations-admin__card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.consultations-admin__card-name {
+    font-size: 18px;
+    margin: 0 0 8px 0;
+    font-weight: normal;
+}
+
+.consultations-admin__card-phone,
+.consultations-admin__card-date {
+    color: #aaa;
+    font-size: 14px;
+    margin: 0 0 4px 0;
+}
+
+.consultations-admin__empty {
+    text-align: center;
+    color: #aaa;
+    font-size: 16px;
+    padding: 60px 20px;
+    background: rgba(30, 31, 34, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 15px;
+}
+
+@media (max-width: 768px) {
+    .consultations-admin__header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .consultations-admin__card-header {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 576px) {
+    .consultations-admin__card {
+        padding: 15px;
+    }
+}

@@ -1,12 +1,11 @@
 <ul class="nav__list">
   {{#if showCitySelect}}
-    <li class="nav__item">
-      <label class="nav__label" for="city"></label>
-      <select class="nav__select" id="city">
-        <option value="">Выберете город</option>
-        <option value="tmz">Туймазы</option>
-        <option value="spb">Санкт-Петербург</option>
-        <option value="msc">Москва</option>
+  <li class="nav__item">
+      <select id="city-select" class="nav__select">
+        <option value="">Все города</option>
+        {{#each cities}}
+          <option value="{{this}}">{{this}}</option>
+        {{/each}}
       </select>
     </li>
   {{/if}}

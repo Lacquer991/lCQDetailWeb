@@ -1,0 +1,132 @@
+{{> header_main}}
+
+<section class="users">
+
+  <div class="users__header">
+    <h2 class="users__title">{{title}}</h2>
+  </div>
+
+  {{#if users}}
+
+    <div class="users__table-wrapper">
+      <table class="users-table">
+
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Email</th>
+          <th>Телефон</th>
+          <th>Посещения</th>
+          <th>Скидка</th>
+          <th>Действия</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        {{#each users}}
+          <tr>
+
+            <td class="users-table__id">
+              {{this.id}}
+            </td>
+
+            <td class="users-table__email">
+              <a href="/users/{{this.id}}">
+                {{this.email}}
+              </a>
+            </td>
+
+            <td>
+              {{#if this.phone}}
+                {{this.phone}}
+              {{else}}
+                <span class="users__empty">—</span>
+              {{/if}}
+            </td>
+
+            <td>
+            <span class="users__badge">
+              {{this.visits}}
+            </span>
+            </td>
+
+            <td>
+            <span class="users__discount">
+              {{this.discount}}%
+            </span>
+            </td>
+
+            <td class="users-table__actions">
+
+              <a class="btn btn-view" href="/users/{{this.id}}">
+                Просмотр
+              </a>
+
+            </td>
+
+          </tr>
+        {{/each}}
+
+        </tbody>
+
+      </table>
+    </div>
+
+  {{else if user}}
+
+    <div class="user-card">
+
+      <h3 class="user-card__title">
+        Пользователь
+      </h3>
+
+      <div class="user-card__info">
+
+        <p>
+          <strong>Email:</strong>
+          {{user.email}}
+        </p>
+
+        <p>
+          <strong>Телефон:</strong>
+          {{#if user.phone}}
+            {{user.phone}}
+          {{else}}
+            —
+          {{/if}}
+        </p>
+
+        <p>
+          <strong>Посещения:</strong>
+          <span class="users__badge">
+            {{user.visits}}
+          </span>
+        </p>
+
+        <p>
+          <strong>Скидка:</strong>
+          <span class="users__discount">
+          {{user.discount}}%
+        </span>
+        </p>
+
+      </div>
+
+      <div class="user-card__actions">
+        <a class="btn btn-back" href="/users">
+          К списку пользователей
+        </a>
+      </div>
+
+    </div>
+
+  {{else}}
+
+    <div class="users__empty-state">
+      Пользователи не найдены
+    </div>
+
+  {{/if}}
+
+</section>

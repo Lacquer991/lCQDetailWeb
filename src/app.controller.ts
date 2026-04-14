@@ -1,9 +1,22 @@
-import { Controller, Get, Query, Render } from '@nestjs/common';
-import { AppService } from './app.service';
+import { Controller, Get, Query, Render, Req, Res } from '@nestjs/common';
+import express from 'express';
+import { ReviewsService } from './reviews/reviews.service';
+import { ServicesService } from './services/services.service';
+import { LocationsService } from './locations/locations.service';
+import { BookingsService } from './bookings/bookings.service';
+import { UsersService } from './users/users.service';
+import { ConsultationsService } from './consultations/consultations.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(
+    private readonly reviewsService: ReviewsService,
+    private readonly servicesService: ServicesService,
+    private readonly locationsService: LocationsService,
+    private readonly usersService: UsersService,
+    private readonly bookingsService: BookingsService,
+    private readonly consultationService: ConsultationsService,
+  ) {}
 
   private getFooterLinks(currentPage: string) {
     const allLinks = [
@@ -16,75 +29,86 @@ export class AppController {
     return allLinks.filter((link) => link.url !== currentPage);
   }
 
+  private getAuthData(req: express.Request) {
+    const userId = req.session.userId;
+    const userEmail = req.session.userEmail;
+    return {
+      isAuthenticated: !!userId,
+      user: userId ? { id: userId, email: userEmail } : null,
+    };
+  }
+
   @Get()
   @Render('index')
-  getIndexPage(@Query('auth') auth: string) {
-    const isAuthenticated = auth === 'true';
+  async getIndexPage(
+    @Req() req: express.Request,
+    @Query('error') error: string,
+    @Query('success') success: string,
+  ) {
+    const { isAuthenticated, user } = this.getAuthData(req);
+    const reviews = await this.reviewsService.findAll();
+    const services = await this.servicesService.findAll();
+    const locations = await this.locationsService.findAll();
+    const cities = [...new Set(locations.map((l) => l.city))];
+
+    const errorMessages: Record<string, string> = {
+      booking: 'Ошибка при создании записи',
+      true: 'Произошла ошибка',
+    };
+
+    const successMessages: Record<string, string> = {
+      booking: 'Вы успешно записаны!',
+      consult: 'Заявка на консультацию отправлена!',
+    };
 
     return {
       title: 'LCQ Detail',
-      keywords:
-        'LCQ Detail, детейлинг, уход за автомобилем, мойка, полировка, автосервис, запись онлайн',
-      description:
-        'LCQ Detail — профессиональные услуги детейлинга и ухода за автомобилем.',
+      keywords: 'LCQ Detail, детейлинг, уход за автомобилем',
+      description: 'LCQ Detail — профессиональные услуги детейлинга.',
       extraStyles: ['mainPageStyle.css'],
-      extraScripts: ['auth/loginButton.js'],
+      extraScripts: ['cityFilter.js', 'consultations/initConsultForm.js'],
       isAuthenticated,
-      user: isAuthenticated ? { name: 'current user' } : null,
+      user,
       showCitySelect: true,
+      cities,
+      error: error ? errorMessages[error] || 'Произошла ошибка' : null,
+      success: success ? successMessages[success] || 'Успешно' : null,
       carTypes: [
         { value: 'sedan', label: 'Седан' },
         { value: 'coupe', label: 'Купе' },
         { value: 'suv', label: 'SUV' },
         { value: 'hatchback', label: 'Хэтчбек' },
       ],
-      serviceTypes: [
-        { value: 'washing', label: 'Мойка' },
-        { value: 'detailing', label: 'Детейлинг' },
-        { value: 'polishing', label: 'Полировка' },
-      ],
-      addresses: [
-        { value: 'address1', label: 'Адрес 1' },
-        { value: 'address2', label: 'Адрес 2' },
-        { value: 'address3', label: 'Адрес 3' },
-      ],
-      reviews: [
-        {
-          title: 'Отзыв 1',
-          stars: '★★★★★',
-          author: 'Имя Фамилия',
-          text: 'Текст отзыва клиента',
-        },
-        {
-          title: 'Отзыв 2',
-          stars: '★★★★☆',
-          author: 'Имя Фамилия',
-          text: 'Текст отзыва клиента',
-        },
-        {
-          title: 'Отзыв 3',
-          stars: '★★★★★',
-          author: 'Имя Фамилия',
-          text: 'Текст отзыва клиента',
-        },
-      ],
+      serviceTypes: services.map((s) => ({
+        value: s.id.toString(),
+        label: s.title,
+      })),
+      addresses: locations.map((l) => ({
+        value: l.id.toString(),
+        label: `${l.city}, ${l.address}`,
+        city: l.city,
+      })),
+      reviews: reviews.slice(0, 3).map((r) => ({
+        title: 'Отзыв',
+        stars: '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating),
+        author: r.author,
+        text: r.text,
+      })),
       footerLinks: this.getFooterLinks('/'),
     };
   }
 
   @Get('about')
   @Render('about')
-  getAboutPage(@Query('auth') auth: string) {
-    const isAuthenticated = auth === 'true';
+  getAboutPage(@Req() req: express.Request) {
+    const { isAuthenticated, user } = this.getAuthData(req);
     return {
       title: 'LCQ Detail - О компании',
-      keywords:
-        'о нас LCQ Detail, история компании, ценности, автосервис, команда',
-      description:
-        'Узнайте о компании LCQ Detail: история, ценности, принципы работы.',
+      keywords: 'о нас LCQ Detail, история компании',
+      description: 'Узнайте о компании LCQ Detail.',
       extraStyles: ['aboutStyle.css'],
-      extraScripts: ['auth/loginButton.js'],
       isAuthenticated,
+      user,
       headerTitle: 'О нас',
       headerSubtitle:
         'Реальные результаты наших профессиональных детейлинг-услуг',
@@ -94,13 +118,17 @@ export class AppController {
 
   @Get('login')
   @Render('login')
-  getLoginPage() {
+  getLoginPage(@Req() req: express.Request) {
+    const { isAuthenticated } = this.getAuthData(req);
+    if (isAuthenticated) {
+      //
+    }
     return {
       title: 'LCQ Detail - Вход',
-      keywords: 'LCQ Detail, вход, авторизация, личный кабинет',
+      keywords: 'LCQ Detail, вход, авторизация',
       description: 'Вход в личный кабинет LCQ Detail.',
       extraStyles: ['loginStyle.css'],
-      extraScripts: ['auth/login.js'],
+      isAuthenticated,
       footerLinks: [
         { url: '/', text: 'Главная' },
         { url: '/about', text: 'О нас' },
@@ -110,13 +138,14 @@ export class AppController {
 
   @Get('registration')
   @Render('registration')
-  getRegistrationPage() {
+  getRegistrationPage(@Req() req: express.Request) {
+    const { isAuthenticated } = this.getAuthData(req);
     return {
       title: 'LCQ Detail - Регистрация',
-      keywords: 'LCQ Detail, регистрация, создать аккаунт',
+      keywords: 'LCQ Detail, регистрация',
       description: 'Регистрация в LCQ Detail.',
       extraStyles: ['registrationStyle.css'],
-      extraScripts: ['auth/register.js'],
+      isAuthenticated,
       footerLinks: [
         { url: '/', text: 'Главная' },
         { url: '/about', text: 'О нас' },
@@ -124,100 +153,17 @@ export class AppController {
     };
   }
 
-  @Get('services')
-  @Render('services')
-  getServicesPage(@Query('auth') auth: string) {
-    const isAuthenticated = auth === 'true';
-    return {
-      title: 'LCQ Detail - Услуги',
-      keywords: 'услуги детейлинг, мойка, полировка, керамика, защита кузова',
-      description: 'Полный каталог услуг LCQ Detail.',
-      extraStyles: ['serviceStyle.css'],
-      extraScripts: ['auth/loginButton.js'],
-      isAuthenticated,
-      headerTitle: 'Что мы предлагаем',
-      headerSubtitle: 'Список наших услуг под любые пожелания и бюджеты',
-      services: [
-        {
-          title: 'Быстрая мойка',
-          subtitle: 'Быстрая мойка для тех, кто спешит',
-          features: ['Мойка и сушка кузова', 'Чистка шин', 'Мойка окон'],
-          oldPrice: '2000 ₽',
-          price: '1500 ₽',
-          time: '20-30 мин.',
-        },
-        {
-          title: 'Детейлинг салона',
-          subtitle: 'Глубокая очистка интерьера автомобиля',
-          features: [
-            'Чистка ковриков и сидений',
-            'Чистка всех поверхностей пылесосом',
-            'Обработка всех панелей',
-          ],
-          oldPrice: '3500 ₽',
-          price: '3000 ₽',
-          time: '45-60 мин.',
-        },
-        {
-          title: 'Полный комплекс',
-          subtitle: 'Полная очистка автомобиля',
-          features: [
-            'Мойка кузова',
-            'Мойка подвески + днища',
-            'Детейлинг салона',
-          ],
-          price: '6000 ₽',
-          time: '60-90 мин.',
-        },
-        {
-          title: 'Нанесение керамики',
-          subtitle: 'Защита кузова на долгое время',
-          features: [
-            'Полировка кузова',
-            'Нанесение керамического покрытия',
-            'Глубокое очищение кузова',
-          ],
-          price: '15000 ₽',
-          time: '120-150 мин.',
-        },
-        {
-          title: 'Полировка кузова',
-          subtitle: 'Удаление царапин и восстановление блеска',
-          features: [
-            'Механическая полировка',
-            'Нанесение защитного воска',
-            'Глубокая очистка поверхностей',
-          ],
-          price: '6000 - 15000 ₽',
-          time: '60-90 мин.',
-        },
-        {
-          title: 'Детейлинг подкапотного пространства',
-          subtitle: 'Чистка и уход за моторным отсеком',
-          features: [
-            'Очистка моторного отсека',
-            'Обработка защитными средствами',
-            'Проверка всех видимых элементов',
-          ],
-          price: '3000 ₽',
-          time: '45-60 мин.',
-        },
-      ],
-      footerLinks: this.getFooterLinks('/services'),
-    };
-  }
-
   @Get('gallery')
   @Render('gallery')
-  getGalleryPage(@Query('auth') auth: string) {
-    const isAuthenticated = auth === 'true';
+  getGalleryPage(@Req() req: express.Request) {
+    const { isAuthenticated, user } = this.getAuthData(req);
     return {
       title: 'LCQ Detail - Галерея проектов',
-      keywords: 'галерея LCQ Detail, фото до и после, уход за авто',
+      keywords: 'галерея LCQ Detail',
       description: 'Галерея работ LCQ Detail.',
       extraStyles: ['galleryStyle.css'],
-      extraScripts: ['auth/loginButton.js'],
       isAuthenticated,
+      user,
       headerTitle: 'Галерея наших проектов',
       headerSubtitle:
         'Реальные результаты наших профессиональных детейлинг-услуг',
@@ -229,25 +175,11 @@ export class AppController {
           quote: 'Отличный сервис, машина сияет как новая!',
           author: 'Иван Петров',
           images: [
-            {
-              src: '/img/detail1.jpg',
-              alt: 'Результат до',
-              caption: 'Состояние автомобиля до детейлинга',
-            },
+            { src: '/img/detail1.jpg', alt: 'До', caption: 'До детейлинга' },
             {
               src: '/img/detail2.jpg',
-              alt: 'Результат после',
-              caption: 'Автомобиль после полной обработки',
-            },
-            {
-              src: '/img/detail5.jpg',
-              alt: 'Результат до',
-              caption: 'Состояние автомобиля до детейлинга',
-            },
-            {
-              src: '/img/detail6.jpg',
-              alt: 'Результат после',
-              caption: 'Автомобиль после полной обработки',
+              alt: 'После',
+              caption: 'После обработки',
             },
           ],
         },
@@ -255,18 +187,14 @@ export class AppController {
           carModel: 'Марка/ модель авто',
           mileage: 'Пробег',
           serviceInfo: 'Услуга и потраченное время',
-          quote: 'Сделали быстро и качественно! Респект!',
-          author: 'Николай Петров',
+          quote: 'Отличный сервис, машина сияет как новая!',
+          author: 'Иван Петров',
           images: [
-            {
-              src: '/img/detail3.jpg',
-              alt: 'Результат до',
-              caption: 'Состояние автомобиля до детейлинга',
-            },
+            { src: '/img/detail3.jpg', alt: 'До', caption: 'До детейлинга' },
             {
               src: '/img/detail4.jpg',
-              alt: 'Результат после',
-              caption: 'Автомобиль после полной обработки',
+              alt: 'После',
+              caption: 'После обработки',
             },
           ],
         },
@@ -275,76 +203,51 @@ export class AppController {
     };
   }
 
-  @Get('reviews')
-  @Render('reviews')
-  getReviewsPage(@Query('auth') auth: string) {
-    const isAuthenticated = auth === 'true';
-    return {
-      title: 'LCQ Detail - Отзывы',
-      keywords: 'LCQ Detail, отзывы клиентов, мнения, впечатления',
-      description: 'Отзывы клиентов о работе LCQ Detail.',
-      extraStyles: ['reviewStyle.css'],
-      extraScripts: ['reviews/ReviewsModule.js', 'auth/loginButton.js'],
-      isAuthenticated,
-      headerTitle: 'Отзывы наших клиентов',
-      headerSubtitle: 'Честные отзывы о нашей работе',
-      serviceOptions: [
-        'Мойка кузова',
-        'Полировка кузова',
-        'Детейлинг салона',
-        'Керамика',
-        'Химчистка салона',
-        'Полировка стекол',
-      ],
-      footerLinks: this.getFooterLinks('/reviews'),
-    };
-  }
-
   @Get('account')
-  @Render('account')
-  getAccountPage(@Query('auth') auth: string) {
-    const isAuthenticated = auth === 'true';
-    return {
+  async getAccountPage(
+    @Req() req: express.Request,
+    @Res() res: express.Response,
+  ) {
+    const { isAuthenticated, user } = this.getAuthData(req);
+
+    if (!isAuthenticated || !user) {
+      return res.redirect('/login');
+    }
+
+    const fullUser = await this.usersService.findOne(user.id);
+    const bookings = await this.bookingsService.findByUser(user.id);
+
+    const statusLabels: Record<string, string> = {
+      PENDING: 'Ожидание',
+      CONFIRMED: 'Подтверждена',
+      COMPLETED: 'Завершена',
+      CANCELLED: 'Отменена',
+    };
+    res.set('Cache-Control', 'no-store');
+    res.render('account', {
+      layout: 'layouts/main',
       title: 'LCQ Detail - Лич. Кабинет',
-      keywords: 'LCQ Detail, личный кабинет, профиль пользователя',
+      keywords: 'LCQ Detail, личный кабинет',
       description: 'Личный кабинет LCQ Detail.',
       extraStyles: ['accountStyle.css'],
-      extraScripts: ['auth/loginButton.js'],
+      extraScripts: ['account/toggleForm.js'],
       isAuthenticated,
-      showAccount: true,
+      showAccount: false,
       user: {
-        email: 'user@example.com',
-        phone: '+7 (186) 920-07-02',
-        visits: 12,
-        discount: 10,
+        email: fullUser.email,
+        phone: fullUser.phone || 'Не указан',
+        visits: bookings.length,
+        discount: fullUser.discount,
       },
-      visitHistory: [
-        {
-          number: 1,
-          date: '12.09.2025',
-          service: 'Полировка кузова',
-          sum: '4500 ₽',
-        },
-        {
-          number: 2,
-          date: '21.09.2025',
-          service: 'Химчистка салона',
-          sum: '3500 ₽',
-        },
-        {
-          number: 3,
-          date: '01.10.2025',
-          service: 'Мойка премиум',
-          sum: '1500 ₽',
-        },
-        {
-          number: 4,
-          date: '03.10.2025',
-          service: 'Полировка фар',
-          sum: '1000 ₽',
-        },
-      ],
+      visitHistory: bookings.map((b, i) => ({
+        number: i + 1,
+        date: new Date(b.date).toLocaleDateString('ru-RU'),
+        service: b.service.title,
+        status: statusLabels[b.status] || b.status,
+        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+        sum: b.totalPrice ? `${b.totalPrice} ₽` : b.service.price,
+      })),
       footerLinks: this.getFooterLinks('/account'),
-    };
+    });
   }
 }

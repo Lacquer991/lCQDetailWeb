@@ -4,25 +4,36 @@
   <section class="registration">
     <h2 class="registration__title">LCQ DETAIL</h2>
     <div class="registration__box">
-      <form class="registration__form">
+      <form class="registration__form" action="/users/register" method="POST">
         <div class="registration__group registration__group--email">
-          <label class="registration__label" for="email">Введите почту или номер телефона</label>
-          <input class="registration__input" type="email" id="email" placeholder="почта/ номер телефона" required>
+          <label class="registration__label" for="email">Введите почту</label>
+          <input class="registration__input" type="email" id="email" name="email"
+                 placeholder="почта" required>
+        </div>
+
+        <div class="registration__group">
+          <label class="registration__label" for="phone">Телефон (опционально)</label>
+          <input class="registration__input" type="tel" id="phone" name="phone"
+                 placeholder="+7 999 123 45 67">
         </div>
 
         <div class="registration__group registration__group--password">
           <label class="registration__label" for="password">Введите пароль</label>
-          <input class="registration__input" type="password" id="password" placeholder="пароль" required>
+          <input class="registration__input" type="password" id="password" name="password"
+                 placeholder="пароль" required minlength="6">
         </div>
 
         <div class="registration__group registration__group--password">
           <label class="registration__label" for="password2">Повторите пароль</label>
-          <input class="registration__input" type="password" id="password2" placeholder="пароль" required>
+          <input class="registration__input" type="password" id="password2"
+                 placeholder="пароль" required minlength="6">
         </div>
 
         <div class="registration__checkbox-wrapper">
           <input type="checkbox" id="agree" class="registration__checkbox" required>
-          <label for="agree" class="registration__checkbox-label">Я ознакомлен с условиями и политикой компании</label>
+          <label for="agree" class="registration__checkbox-label">
+            Я ознакомлен с условиями и политикой компании
+          </label>
         </div>
 
         <button type="submit" class="btn btn--primary">РЕГИСТРАЦИЯ</button>

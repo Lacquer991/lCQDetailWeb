@@ -1,0 +1,10 @@
+<section id="booking" class="booking">
+  <h2 class="booking__title">Онлайн-запись</h2>
+
+  {{#if isAuthenticated}}
+    {{> booking_form}}
+  {{else}}
+    {{> booking_login_prompt}}
+  {{/if}}
+
+</section>

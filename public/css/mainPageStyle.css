@@ -1,3 +1,85 @@
+.consultation-form {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.consultation-form__inner {
+    width: min(520px, 100%);
+    background: #333;
+    border: 2px solid #aaa;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.consultation-form__title {
+    font-size: 20px;
+    font-weight: normal;
+    margin-bottom: 12px;
+}
+
+.consultation-form__label {
+    display: block;
+    margin-top: 12px;
+    color: #aaa;
+    font-size: 14px;
+}
+
+.consultation-form__input {
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #000;
+    color: #fff;
+    font-size: 16px;
+}
+
+.consultation-form__buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    justify-content: flex-end;
+}
+
+
+.booking__login-prompt {
+    margin-top: 20px;
+    padding: 35px 20px;
+    border-radius: 10px;
+    border: 1px solid #333;
+    background: #000;
+    text-align: center;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.booking__login-text {
+    font-size: 18px;
+    max-width: 380px;
+    line-height: 1.5;
+    color: #fff;
+}
+
+.booking__login-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.booking__login-btn {
+    padding: 12px 26px;
+    font-size: 16px;
+}
+
 .header__nav .nav__list {
     display: flex;
     list-style: none;
@@ -28,6 +110,7 @@
 .header .header__login-link {
     text-decoration: none;
 }
+
 .hero {
     text-align: left;
     padding: 60px 20px;
@@ -136,7 +219,7 @@
 
 
 @media (max-width: 768px) {
-    .header{
+    .header {
         flex-direction: column;
         flex-wrap: wrap;
         align-items: center;
@@ -154,15 +237,15 @@
         display: grid;
         grid-template-columns: 1fr;
     }
+
     .header__right {
         justify-content: center;
     }
 }
 
 
-
 @media (max-width: 576px) {
-    .header{
+    .header {
         overflow-x: auto;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -183,6 +266,7 @@
         flex-wrap: wrap;
         margin-top: 10px;
     }
+
     .header .btn--primary {
         width: 100%;
         padding: 9px;

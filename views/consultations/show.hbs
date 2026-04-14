@@ -1,0 +1,20 @@
+{{> header_main}}
+
+<main class="main consultations-admin">
+
+  <div class="consultations-admin__header">
+    <a href="/" class="btn btn--secondary">На главную</a>
+    <h2 class="consultations-admin__title">Заявки на консультацию</h2>
+  </div>
+
+  <section class="consultations-admin__list">
+    {{#if consultations.length}}
+      {{#each consultations}}
+        {{> consultation_admin_card}}
+      {{/each}}
+    {{else}}
+      <p class="consultations-admin__empty">Заявок пока нет.</p>
+    {{/if}}
+  </section>
+
+</main>

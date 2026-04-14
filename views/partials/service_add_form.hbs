@@ -1,0 +1,31 @@
+<div id="service-add-form-container" class="service-form-container" style="display:none;">
+  <h3>Новая услуга</h3>
+  <form action="/services" method="POST" class="services-form">
+    <div class="services-form__group">
+      <label>Название</label>
+      <input type="text" name="title" placeholder="Быстрая мойка" required minlength="2">
+    </div>
+    <div class="services-form__group">
+      <label>Подзаголовок</label>
+      <input type="text" name="subtitle" placeholder="Быстрая мойка для тех, кто спешит" required minlength="2">
+    </div>
+    <div class="services-form__row">
+      <div class="services-form__group">
+        <label>Цена</label>
+        <input type="number" name="price" placeholder="1500 ₽" required min="0" step="0.01">
+      </div>
+      <div class="services-form__group">
+        <label>Старая цена</label>
+        <input type="number" name="oldPrice" placeholder="2000 ₽" min="0" step="0.01">
+      </div>
+    </div>
+    <div class="services-form__group">
+      <label>Длительность</label>
+      <input type="number" name="duration" placeholder="20-30 мин." min="1" step="1">
+    </div>
+    <div class="services-form__buttons">
+      <button type="submit" class="btn btn--primary">Добавить</button>
+      <button type="button" class="btn btn--secondary" id="cancel-add-btn">Отмена</button>
+    </div>
+  </form>
+</div>
