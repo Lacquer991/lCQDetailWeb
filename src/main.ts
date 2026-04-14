@@ -7,7 +7,8 @@ import methodOverride from 'method-override';
 import session from 'express-session';
 import * as express from 'express';
 import hbs = require('hbs');
-import { NotFoundFilter } from './filters/not-found.filter';
+import { AllExceptionsFilter } from './filters/AllExceptionsFilter';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -39,12 +40,21 @@ async function bootstrap() {
     }),
   );
 
+  const config = new DocumentBuilder()
+    .setTitle('Car Detail API')
+    .setDescription('REST API для сервиса детейлинга')
+    .setVersion('1.0')
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document);
+
   app.useStaticAssets(join(__dirname, '..', 'public'));
   app.setBaseViewsDir(join(__dirname, '..', 'views'));
   hbs.registerPartials(join(__dirname, '..', 'views', 'partials'));
   app.set('view options', { layout: 'layouts/main' });
   app.setViewEngine('hbs');
-  app.useGlobalFilters(new NotFoundFilter());
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   await app.listen(3000);
 }
