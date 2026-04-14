@@ -1,0 +1,10 @@
+{{#if isAuthenticated}}
+  <div class="header__user-info">
+    <a href="/account" class="btn btn--secondary">{{user.name}}</a>
+    <button class="btn btn--primary" id="logout-btn">Выйти</button>
+  </div>
+{{else}}
+  <a href="/login" class="header__login-link">
+    <button class="btn btn--primary">Войти</button>
+  </a>
+{{/if}}

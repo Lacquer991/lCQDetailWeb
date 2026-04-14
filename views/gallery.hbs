@@ -1,0 +1,27 @@
+{{> header_main}}
+
+<section class="gallery">
+  <div class="gallery__grid">
+    {{#each galleryItems}}
+      <article class="gallery__card">
+        <header class="gallery__card-header">
+          <h3 class="gallery__card-title">{{this.carModel}}</h3>
+          <p class="gallery__card-text">{{this.mileage}} тыс. км</p>
+          <p class="gallery__card-text">{{this.serviceInfo}}</p>
+          <blockquote class="gallery__card-quote">
+            "{{this.quote}}"
+            <cite class="gallery__card-cite">- {{this.author}}</cite>
+          </blockquote>
+        </header>
+        <div class="gallery__images">
+          {{#each this.images}}
+            <figure class="gallery__figure">
+              <img class="gallery__image" src="{{this.src}}" alt="{{this.alt}}">
+              <figcaption class="gallery__caption">{{this.caption}}</figcaption>
+            </figure>
+          {{/each}}
+        </div>
+      </article>
+    {{/each}}
+  </div>
+</section>

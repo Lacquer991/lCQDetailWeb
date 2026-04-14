@@ -1,0 +1,25 @@
+{{> header_simple}}
+
+<main class="main">
+  <div class="login">
+    <h2 class="login__title">LCQ DETAIL</h2>
+    <div class="login__box">
+      <form class="login__form">
+        <div class="login__group login__group--email">
+          <label class="login__label" for="email">Введите почту или номер телефона</label>
+          <input class="login__input" type="email" id="email" placeholder="почта/ номер телефона" required>
+        </div>
+
+        <div class="login__group login__group--password">
+          <label class="login__label" for="password">Введите пароль</label>
+          <input class="login__input" type="password" id="password" placeholder="пароль" required>
+        </div>
+
+        <div class="login-buttons">
+          <button type="submit" class="btn btn--primary">Войти</button>
+          <a href="/registration" class="btn btn--secondary">Регистрация</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
