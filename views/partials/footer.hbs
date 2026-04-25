@@ -1,0 +1,26 @@
+<footer class="footer">
+  <div class="footer__left">
+    <div class="footer__logo">
+      <p class="footer__text">LCQ<br>DETAIL</p>
+      <div id="loadTime"></div>
+    </div>
+    <div class="footer__contacts">
+      <p class="footer__text">lcqDtl@gmail.com</p>
+      <p class="footer__text">+7 (999) 999-99-99</p>
+    </div>
+  </div>
+  <div class="footer__right">
+    <nav class="nav footer__nav">
+      <ul class="nav__list">
+        {{#each footerLinks}}
+          <li class="footer__item"><a class="footer__link" href="{{this.url}}">{{this.text}}</a></li>
+        {{/each}}
+      </ul>
+    </nav>
+    {{#if serverTime}}
+      <div class="server-time">
+        Сервер: {{ serverTime }}ms
+      </div>
+    {{/if}}
+  </div>
+</footer>

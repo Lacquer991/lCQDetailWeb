@@ -1,0 +1,22 @@
+<article class="services__card">
+  <header class="services__header">
+    <h3 class="services__title">{{title}}</h3>
+    <p class="services__subtitle">{{subtitle}}</p>
+  </header>
+  <ul class="services__features">
+    {{#each features}}
+      <li class="services__feature">{{this}}</li>
+    {{/each}}
+  </ul>
+  <div class="services__footer">
+    <div class="services__price-block">
+      {{#if oldPrice}}
+        <del class="services__old-price">{{oldPrice}} руб.</del>
+        <span class="services__price">{{price}} руб.</span>
+      {{else}}
+        <span class="services__price">{{price}} руб.</span>
+      {{/if}}
+    </div>
+    <span class="services__time">⏱ {{duration}}</span>
+  </div>
+</article>

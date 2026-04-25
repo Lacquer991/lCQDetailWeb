@@ -1,0 +1,13 @@
+<aside class="reviews">
+
+  <h2 class="reviews__title">Отзывы</h2>
+
+  {{#each reviews}}
+    {{> review_card}}
+  {{/each}}
+
+  <a href="/reviews" class="btn btn--secondary">
+    Открыть все отзывы
+  </a>
+
+</aside>

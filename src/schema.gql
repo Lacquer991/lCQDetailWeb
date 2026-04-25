@@ -1,0 +1,592 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""Запись на услугу"""
+type BookingType {
+  """Тип автомобиля"""
+  carType: String!
+
+  """Дата создания"""
+  createdAt: DateTime!
+
+  """Дата и время записи"""
+  date: DateTime!
+
+  """Уникальный идентификатор записи"""
+  id: Int!
+
+  """Локация записи"""
+  location: LocationType!
+
+  """ID локации"""
+  locationId: Int!
+
+  """Услуга записи"""
+  service: ServiceType!
+
+  """ID услуги"""
+  serviceId: Int!
+
+  """Статус записи"""
+  status: String!
+
+  """Итоговая стоимость"""
+  totalPrice: Float
+
+  """Пользователь записи"""
+  user: UserType!
+
+  """ID пользователя"""
+  userId: Int!
+}
+
+"""Заявка на консультацию"""
+type ConsultationType {
+  """Дата создания"""
+  createdAt: DateTime!
+
+  """Уникальный идентификатор"""
+  id: Int!
+
+  """Имя клиента"""
+  name: String!
+
+  """Номер телефона"""
+  phone: String!
+}
+
+"""Данные для создания записи"""
+input CreateBookingInput {
+  """Тип автомобиля"""
+  carType: String!
+
+  """Дата в формате YYYY-MM-DD"""
+  date: String!
+
+  """ID локации"""
+  locationId: Int!
+
+  """ID услуги"""
+  serviceId: Int!
+
+  """Время в формате HH:MM"""
+  time: String
+
+  """ID пользователя"""
+  userId: Int!
+}
+
+"""Данные для создания заявки"""
+input CreateConsultationInput {
+  """Имя клиента"""
+  name: String!
+
+  """Номер телефона"""
+  phone: String!
+}
+
+"""Данные для создания локации"""
+input CreateLocationInput {
+  """Адрес"""
+  address: String!
+
+  """Город"""
+  city: String!
+
+  """Телефон"""
+  phone: String
+}
+
+"""Данные для создания отзыва"""
+input CreateReviewInput {
+  """Имя автора"""
+  author: String!
+
+  """Оценка от 1 до 5"""
+  rating: Int!
+
+  """ID услуги"""
+  serviceId: Int!
+
+  """Текст отзыва"""
+  text: String!
+
+  """ID пользователя"""
+  userId: Int
+}
+
+"""Данные для создания услуги"""
+input CreateServiceInput {
+  """Длительность в минутах"""
+  duration: String
+
+  """Старая цена"""
+  oldPrice: String
+
+  """Цена"""
+  price: String!
+
+  """Подзаголовок"""
+  subtitle: String
+
+  """Название услуги"""
+  title: String!
+}
+
+"""Данные для регистрации пользователя"""
+input CreateUserInput {
+  """Email"""
+  email: String!
+
+  """Пароль (минимум 6 символов)"""
+  password: String!
+
+  """Телефон"""
+  phone: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Локация (филиал)"""
+type LocationType {
+  """Адрес"""
+  address: String!
+
+  """Записи локации"""
+  bookings(limit: Int! = 10, page: Int! = 1): PaginatedBookingsType!
+
+  """Город"""
+  city: String!
+
+  """Уникальный идентификатор"""
+  id: Int!
+
+  """Телефон филиала"""
+  phone: String
+}
+
+type Mutation {
+  """Отменить запись"""
+  cancelBooking(
+    """ID записи"""
+    id: Int!
+  ): BookingType!
+
+  """Завершить запись"""
+  completeBooking(
+    """ID записи"""
+    id: Int!
+  ): BookingType!
+
+  """Подтвердить запись"""
+  confirmBooking(
+    """ID записи"""
+    id: Int!
+  ): BookingType!
+
+  """Создать новую запись"""
+  createBooking(input: CreateBookingInput!): BookingType!
+
+  """Создать новую локацию"""
+  createLocation(input: CreateLocationInput!): LocationType!
+
+  """Создать отзыв"""
+  createReview(input: CreateReviewInput!): ReviewType!
+
+  """Создать новую услугу"""
+  createService(input: CreateServiceInput!): ServiceType!
+
+  """Зарегистрировать пользователя"""
+  registerUser(input: CreateUserInput!): UserType!
+
+  """Удалить запись"""
+  removeBooking(
+    """ID записи"""
+    id: Int!
+  ): BookingType!
+
+  """Удалить заявку"""
+  removeConsultation(id: Int!): ConsultationType!
+
+  """Удалить локацию"""
+  removeLocation(id: Int!): LocationType!
+
+  """Удалить отзыв"""
+  removeReview(id: Int!): ReviewType!
+
+  """Удалить услугу"""
+  removeService(id: Int!): ServiceType!
+
+  """Удалить пользователя"""
+  removeUser(id: Int!): UserType!
+
+  """Оставить заявку на консультацию"""
+  requestConsultation(input: CreateConsultationInput!): ConsultationType!
+
+  """Обновить запись"""
+  updateBooking(
+    """ID записи"""
+    id: Int!
+    input: UpdateBookingInput!
+  ): BookingType!
+
+  """Обновить заявку"""
+  updateConsultation(id: Int!, input: UpdateConsultationInput!): ConsultationType!
+
+  """Обновить локацию"""
+  updateLocation(id: Int!, input: UpdateLocationInput!): LocationType!
+
+  """Обновить отзыв"""
+  updateReview(id: Int!, input: UpdateReviewInput!): ReviewType!
+
+  """Обновить услугу"""
+  updateService(id: Int!, input: UpdateServiceInput!): ServiceType!
+
+  """Обновить данные пользователя"""
+  updateUser(id: Int!, input: UpdateUserInput!): UserType!
+}
+
+"""Список записей с пагинацией"""
+type PaginatedBookingsType {
+  """Массив записей"""
+  data: [BookingType!]!
+
+  """Записей на странице"""
+  limit: Int!
+
+  """Текущая страница"""
+  page: Int!
+
+  """Общее количество записей"""
+  total: Int!
+
+  """Общее количество страниц"""
+  totalPages: Int!
+}
+
+"""Список заявок с пагинацией"""
+type PaginatedConsultationsType {
+  """Массив заявок"""
+  data: [ConsultationType!]!
+
+  """Записей на странице"""
+  limit: Int!
+
+  """Текущая страница"""
+  page: Int!
+
+  """Общее количество"""
+  total: Int!
+
+  """Общее количество страниц"""
+  totalPages: Int!
+}
+
+"""Список локаций с пагинацией"""
+type PaginatedLocationsType {
+  """Массив локаций"""
+  data: [LocationType!]!
+
+  """Записей на странице"""
+  limit: Int!
+
+  """Текущая страница"""
+  page: Int!
+
+  """Общее количество"""
+  total: Int!
+
+  """Общее количество страниц"""
+  totalPages: Int!
+}
+
+"""Список отзывов с пагинацией"""
+type PaginatedReviewsType {
+  """Массив отзывов"""
+  data: [ReviewType!]!
+
+  """Записей на странице"""
+  limit: Int!
+
+  """Текущая страница"""
+  page: Int!
+
+  """Общее количество"""
+  total: Int!
+
+  """Общее количество страниц"""
+  totalPages: Int!
+}
+
+"""Список услуг с пагинацией"""
+type PaginatedServicesType {
+  """Массив услуг"""
+  data: [ServiceType!]!
+
+  """Записей на странице"""
+  limit: Int!
+
+  """Текущая страница"""
+  page: Int!
+
+  """Общее количество"""
+  total: Int!
+
+  """Общее количество страниц"""
+  totalPages: Int!
+}
+
+"""Список пользователей с пагинацией"""
+type PaginatedUsersType {
+  """Массив пользователей"""
+  data: [UserType!]!
+
+  """Записей на странице"""
+  limit: Int!
+
+  """Текущая страница"""
+  page: Int!
+
+  """Общее количество"""
+  total: Int!
+
+  """Общее количество страниц"""
+  totalPages: Int!
+}
+
+type Query {
+  """Получить запись по ID"""
+  booking(
+    """ID записи"""
+    id: Int!
+  ): BookingType!
+
+  """Получить все записи с пагинацией"""
+  bookings(
+    """Записей на странице"""
+    limit: Int! = 10
+
+    """Номер страницы"""
+    page: Int! = 1
+  ): PaginatedBookingsType!
+
+  """Получить записи пользователя"""
+  bookingsByUser(
+    limit: Int! = 10
+    page: Int! = 1
+
+    """ID пользователя"""
+    userId: Int!
+  ): PaginatedBookingsType!
+
+  """Получить заявку по ID"""
+  consultation(
+    """ID заявки"""
+    id: Int!
+  ): ConsultationType!
+
+  """Получить все заявки с пагинацией"""
+  consultations(limit: Int! = 10, page: Int! = 1): PaginatedConsultationsType!
+
+  """Получить локацию по ID"""
+  location(
+    """ID локации"""
+    id: Int!
+  ): LocationType!
+
+  """Получить все локации с пагинацией"""
+  locations(limit: Int! = 10, page: Int! = 1): PaginatedLocationsType!
+
+  """Получить отзыв по ID"""
+  review(
+    """ID отзыва"""
+    id: Int!
+  ): ReviewType!
+
+  """Получить все отзывы с пагинацией"""
+  reviews(limit: Int! = 10, page: Int! = 1): PaginatedReviewsType!
+
+  """Получить отзывы по услуге"""
+  reviewsByService(limit: Int! = 10, page: Int! = 1, serviceId: Int!): PaginatedReviewsType!
+
+  """Получить услугу по ID"""
+  service(
+    """ID услуги"""
+    id: Int!
+  ): ServiceType!
+
+  """Получить все услуги с пагинацией"""
+  services(limit: Int! = 10, page: Int! = 1): PaginatedServicesType!
+
+  """Получить пользователя по ID"""
+  user(
+    """ID пользователя"""
+    id: Int!
+  ): UserType!
+
+  """Получить всех пользователей"""
+  users(limit: Int! = 10, page: Int! = 1): PaginatedUsersType!
+}
+
+"""Отзыв"""
+type ReviewType {
+  """Имя автора"""
+  author: String!
+
+  """Дата создания"""
+  createdAt: DateTime!
+
+  """Уникальный идентификатор"""
+  id: Int!
+
+  """Оценка от 1 до 5"""
+  rating: Int!
+
+  """Услуга отзыва"""
+  service: ServiceType
+
+  """ID услуги"""
+  serviceId: Int
+
+  """Текст отзыва"""
+  text: String!
+
+  """ID пользователя"""
+  userId: Int
+}
+
+"""Услуга"""
+type ServiceType {
+  """Записи услуги"""
+  bookings(limit: Int! = 10, page: Int! = 1): PaginatedBookingsType!
+
+  """Длительность в минутах"""
+  duration: String
+
+  """Уникальный идентификатор"""
+  id: Int!
+
+  """Старая цена"""
+  oldPrice: String
+
+  """Цена"""
+  price: String!
+
+  """Отзывы услуги"""
+  reviews(limit: Int! = 10, page: Int! = 1): PaginatedReviewsType!
+
+  """Подзаголовок"""
+  subtitle: String
+
+  """Название услуги"""
+  title: String!
+}
+
+"""Данные для обновления записи"""
+input UpdateBookingInput {
+  """Тип автомобиля"""
+  carType: String
+
+  """Дата в формате YYYY-MM-DD"""
+  date: String
+
+  """ID локации"""
+  locationId: Int
+
+  """ID услуги"""
+  serviceId: Int
+
+  """Время в формате HH:MM"""
+  time: String
+}
+
+"""Данные для обновления заявки"""
+input UpdateConsultationInput {
+  """Имя клиента"""
+  name: String
+
+  """Номер телефона"""
+  phone: String
+}
+
+"""Данные для обновления локации"""
+input UpdateLocationInput {
+  """Адрес"""
+  address: String
+
+  """Город"""
+  city: String
+
+  """Телефон"""
+  phone: String
+}
+
+"""Данные для обновления отзыва"""
+input UpdateReviewInput {
+  """Имя автора"""
+  author: String
+
+  """Оценка от 1 до 5"""
+  rating: Int
+
+  """ID услуги"""
+  serviceId: Int
+
+  """Текст отзыва"""
+  text: String
+}
+
+"""Данные для обновления услуги"""
+input UpdateServiceInput {
+  """Длительность в минутах"""
+  duration: String
+
+  """Старая цена"""
+  oldPrice: String
+
+  """Цена"""
+  price: String
+
+  """Подзаголовок"""
+  subtitle: String
+
+  """Название услуги"""
+  title: String
+}
+
+"""Данные для обновления пользователя"""
+input UpdateUserInput {
+  """Email"""
+  email: String
+
+  """Пароль"""
+  password: String
+
+  """Телефон"""
+  phone: String
+}
+
+"""Пользователь"""
+type UserType {
+  """Записи пользователя"""
+  bookings(limit: Int! = 10, page: Int! = 1): PaginatedBookingsType!
+
+  """Дата регистрации"""
+  createdAt: DateTime!
+
+  """Email"""
+  email: String!
+
+  """Уникальный идентификатор"""
+  id: Int!
+
+  """Телефон"""
+  phone: String
+
+  """Отзывы пользователя"""
+  reviews(limit: Int! = 10, page: Int! = 1): PaginatedReviewsType!
+}

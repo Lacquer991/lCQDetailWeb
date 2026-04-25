@@ -1,0 +1,20 @@
+<header class="header">
+  <div class="header__logo">LCQ<br>DETAIL</div>
+  <div class="header__description">
+    <h2 class="header__title">{{headerTitle}}</h2>
+    <p class="header__subtitle">{{headerSubtitle}}</p>
+  </div>
+  {{#if wrapNavInRight}}
+    <div class="header__right">
+      <nav class="header__nav">
+        {{> nav_full showAccount=showAccount}}
+      </nav>
+    </div>
+  {{else}}
+    <nav class="header__nav">
+      {{> nav_full showAccount=showAccount}}
+    </nav>
+  {{/if}}
+  {{> user_session}}
+
+</header>

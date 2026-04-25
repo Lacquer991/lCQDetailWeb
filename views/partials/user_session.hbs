@@ -1,0 +1,10 @@
+{{#if isAuthenticated}}
+  <div class="header__user-info">
+    <a href="/account" class="btn btn--secondary">Личный кабинет</a>
+    <form action="/users/logout" method="POST" style="display:inline;">
+      <button type="submit" class="btn btn--primary">Выйти</button>
+    </form>
+  </div>
+{{else}}
+  <a href="/login" class="btn btn--primary header__login-link">Войти</a>
+{{/if}}

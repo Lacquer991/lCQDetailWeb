@@ -1,0 +1,32 @@
+import _ from 'https://cdn.jsdelivr.net/npm/lodash-es@4.17.21/lodash.min.js';
+
+export function renderTopServices(reviews) {
+  const list = document.getElementById('top-services-list');
+  if (!list) return;
+  list.innerHTML = '';
+  if (!reviews || reviews.length === 0) return;
+
+  const grouped = _.groupBy(reviews, 'service');
+  const stats = Object.entries(grouped).map(([service, items]) => {
+    const count = items.length;
+    const avgRating = (_.sumBy(items, 'rating') / count).toFixed(1);
+    return { service, count, avgRating: parseFloat(avgRating) };
+  });
+
+  const top3 = _.orderBy(stats, ['avgRating', 'count'], ['desc', 'desc']).slice(0, 3);
+
+  top3.forEach((item) => {
+    const div = document.createElement('div');
+    div.classList.add('top-services__item');
+    const filledStars = '★'.repeat(Math.round(item.avgRating));
+    const emptyStars = '☆'.repeat(5 - Math.round(item.avgRating));
+    div.innerHTML = `
+      <div class="top-services__name">${item.service}</div>
+      <div class="top-services__stats">
+        <span>Отзывы: ${item.count}</span>
+        <span>${filledStars + emptyStars}</span>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}

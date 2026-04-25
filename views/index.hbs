@@ -1,0 +1,43 @@
+{{> header_main}}
+
+{{> flash_message}}
+
+<section class="hero">
+  <h1 class="hero__title">LCQ Detail — стандарт качества в детейлинге</h1>
+
+  <p class="hero__subtitle">
+    Индивидуальный подход, сертифицированные технологии, гарантированный результат
+  </p>
+
+  <div class="hero__buttons">
+    <a href="#booking" class="btn btn--primary">Записаться сейчас</a>
+    <button id="open-consultation-btn" class="btn btn--secondary" type="button">
+      Записаться на консультацию
+    </button>
+  </div>
+
+  <div id="consultation-form-container" class="consultation-form" style="display:none;">
+    <form class="consultation-form__inner" action="/consultations" method="POST">
+      <h3 class="consultation-form__title">Консультация</h3>
+
+      <label class="consultation-form__label">
+        Имя
+        <input class="consultation-form__input" type="text" name="name" required minlength="2">
+      </label>
+
+      <label class="consultation-form__label">
+        Телефон
+        <input class="consultation-form__input" type="tel" name="phone" required minlength="6">
+      </label>
+
+      <div class="consultation-form__buttons">
+        <button class="btn btn--secondary" type="submit">Отправить</button>
+        <button id="close-consultation-btn" class="btn btn--primary" type="button">Закрыть</button>
+      </div>
+    </form>
+  </div>
+</section>
+<main class="content">
+  {{> booking_section}}
+  {{> reviews_section}}
+</main>

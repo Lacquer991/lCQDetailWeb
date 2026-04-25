@@ -1,0 +1,145 @@
+{{> header_main}}
+
+<div class="admin">
+  <div class="admin__header">
+    <button id="open-add-btn" class="btn btn--primary">Добавить проект</button>
+    <h2 class="admin__title">Управление галереей</h2>
+    <a href="/gallery" class="btn btn--secondary">К галерее</a>
+  </div>
+
+  <div id="add-form-container" class="form-container" style="display:none;">
+    <h3>Новый проект</h3>
+    <form action="/gallery" method="POST">
+      <div class="form-group">
+        <label>Марка / модель</label>
+        <input type="text" name="carModel" placeholder="BMW X5" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Пробег</label>
+          <input type="text" name="mileage" placeholder="45 000 км">
+        </div>
+        <div class="form-group">
+          <label>Услуга и время</label>
+          <input type="text" name="serviceInfo" placeholder="Полировка, 3 часа">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Цитата клиента</label>
+        <input type="text" name="quote" placeholder="Машина как новая!">
+      </div>
+      <div class="form-group">
+        <label>Автор цитаты</label>
+        <input type="text" name="author" placeholder="Иван Петров">
+      </div>
+      <div class="form-buttons">
+        <button type="submit" class="btn btn--primary">Создать</button>
+        <button type="button" class="btn btn--secondary" data-toggle-edit="add">Отмена</button>
+      </div>
+    </form>
+  </div>
+
+  <section class="admin__list">
+    {{#if items.length}}
+      {{#each items}}
+        <article class="card" data-id="{{ this.id }}">
+          <div class="card__header">
+            <div class="card__info">
+              <h3 class="card__title">{{ this.carModel }}</h3>
+              <p class="card__meta">
+                {{#if this.mileage}}{{ this.mileage }}{{/if}}
+                {{#if this.serviceInfo}} · {{ this.serviceInfo }}{{/if}}
+              </p>
+              {{#if this.quote}}
+                <blockquote class="card__quote">
+                  "{{ this.quote }}"
+                  {{#if this.author}}<cite>— {{ this.author }}</cite>{{/if}}
+                </blockquote>
+              {{/if}}
+            </div>
+            <button class="btn btn--secondary" data-toggle-edit="{{ this.id }}">
+              Редактировать
+            </button>
+          </div>
+          <div id="edit-form-{{ this.id }}" class="form-container" style="display:none;">
+            <form action="/gallery/{{ this.id }}/update" method="POST">
+              <div class="form-group">
+                <label>Марка / модель</label>
+                <input type="text" name="carModel" value="{{ this.carModel }}" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Пробег</label>
+                  <input type="text" name="mileage" value="{{ this.mileage }}">
+                </div>
+                <div class="form-group">
+                  <label>Услуга и время</label>
+                  <input type="text" name="serviceInfo" value="{{ this.serviceInfo }}">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Цитата клиента</label>
+                <input type="text" name="quote" value="{{ this.quote }}">
+              </div>
+              <div class="form-group">
+                <label>Автор цитаты</label>
+                <input type="text" name="author" value="{{ this.author }}">
+              </div>
+              <div class="form-buttons">
+                <button type="submit" class="btn btn--primary">Сохранить</button>
+                <button type="button" class="btn btn--secondary" data-toggle-edit="{{ this.id }}">
+                  Отмена
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {{#if this.images.length}}
+            <div class="images-grid">
+              {{#each this.images}}
+                <div class="images-grid__item">
+                  <img src="{{ this.src }}" alt="{{ this.alt }}">
+                  {{#if this.caption}}<p>{{ this.caption }}</p>{{/if}}
+                  <form action="/gallery/image/{{ this.id }}/delete" method="POST"
+                        onsubmit="return confirm('Удалить фото?')">
+                    <button type="submit" class="btn btn--danger btn--small">Удалить</button>
+                  </form>
+                </div>
+              {{/each}}
+            </div>
+          {{else}}
+            <p class="empty-text">Фотографий пока нет</p>
+          {{/if}}
+
+          <div class="upload-section">
+            <h4>Добавить фото</h4>
+            <form action="/gallery/{{ this.id }}/upload" method="POST" enctype="multipart/form-data">
+              <div class="form-group">
+                <input type="file" name="images" accept="image/*" multiple required class="form-file">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <input type="text" name="alt" placeholder="Alt-текст">
+                </div>
+                <div class="form-group">
+                  <input type="text" name="caption" placeholder="Подпись">
+                </div>
+              </div>
+              <button type="submit" class="btn btn--primary">Загрузить</button>
+            </form>
+          </div>
+
+          <div class="card__footer">
+            <form action="/gallery/{{ this.id }}/delete" method="POST"
+                  onsubmit="return confirm('Удалить проект «{{ this.carModel }}» и все фото?')">
+              <button type="submit" class="btn btn--danger">Удалить проект</button>
+            </form>
+          </div>
+
+        </article>
+      {{/each}}
+    {{else}}
+      <p class="empty-text empty-text--large">Проектов пока нет. Добавьте первый!</p>
+    {{/if}}
+  </section>
+</div>

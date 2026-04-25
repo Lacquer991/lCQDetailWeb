@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model GalleryItem {
+  id          Int      @id @default(autoincrement())
+  carModel    String
+  mileage     String?
+  serviceInfo String?
+  quote       String?
+  author      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  images      GalleryImage[]
+}
+
+model GalleryImage {
+  id            Int         @id @default(autoincrement())
+  url           String
+  alt           String?
+  caption       String?
+  galleryItemId Int
+  galleryItem   GalleryItem @relation(fields: [galleryItemId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+}
+
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  phone     String?
+  password  String
+  role      Role      @default(CLIENT)
+  discount  Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+  reviews   Review[]
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+model Service {
+  id          Int       @id @default(autoincrement())
+  title       String
+  subtitle    String?
+  price       String
+  oldPrice    String?
+  duration    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  bookings    Booking[]
+  reviews     Review[]
+}
+
+model Location {
+  id        Int       @id @default(autoincrement())
+  city      String
+  address   String
+  phone     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+}
+
+model Booking {
+  id          Int           @id @default(autoincrement())
+  date        DateTime
+  carType     String
+  status      BookingStatus @default(PENDING)
+  totalPrice  Decimal?      @db.Decimal(10, 2)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  userId      Int
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceId   Int
+  service     Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  locationId  Int
+  location    Location      @relation(fields: [locationId], references: [id], onDelete: Cascade)
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  author    String
+  text      String
+  rating    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  serviceId Int
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+}
+
+model Consultation {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  createdAt DateTime @default(now())
+}

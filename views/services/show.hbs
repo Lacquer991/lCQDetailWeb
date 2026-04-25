@@ -1,0 +1,23 @@
+{{> header_main}}
+
+  <div class="services-admin__header">
+    <button id="open-add-service-btn" class="btn btn--primary services-admin__add-btn">
+      Добавить услугу
+    </button>
+    <h2 class="services-admin__title">Управление услугами</h2>
+    <a href="/services" class="btn btn--secondary">К каталогу</a>
+  </div>
+
+
+
+  {{> service_add_form}}
+
+  <section class="services-admin__list">
+    {{#if services.length}}
+      {{#each services}}
+        {{> service_admin_card}}
+      {{/each}}
+    {{else}}
+      <p class="services-admin__empty">Услуг пока нет. Добавьте первую!</p>
+    {{/if}}
+  </section>

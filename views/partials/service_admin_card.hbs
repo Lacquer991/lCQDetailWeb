@@ -1,0 +1,25 @@
+<article class="services-admin__card" data-id="{{this.id}}">
+  <div class="services-admin__card-header">
+    <div class="services-admin__card-info">
+      <h3 class="services-admin__card-title">{{this.title}}</h3>
+      {{#if this.subtitle}}
+        <p class="services-admin__card-subtitle">{{this.subtitle}}</p>
+      {{/if}}
+      <div class="services-admin__card-meta">
+        <span class="services-admin__card-price">
+          {{#if this.oldPrice}}
+            <del>{{this.oldPrice}}</del> → {{this.price}}
+          {{else}}
+            {{this.price}}
+          {{/if}}
+        </span>
+        {{#if this.duration}}
+          <span class="services-admin__card-duration">⏱ {{this.duration}}</span>
+        {{/if}}
+      </div>
+    </div>
+    <button class="btn btn--secondary edit-service-btn">Редактировать</button>
+  </div>
+
+  {{> service_edit_form}}
+</article>
